@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado Etec — treino para o Vestibulinho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FCFDFF; --papel2:#F1F6FB; --papel3:#E7EEF7;
+  --tinta:#14243D; --tinta2:#4C5E79; --tinta3:#7F8EA5;
+  --linha:#DBE4F0;
+  --agua:#0E7C86; --agua-esc:#0A5D65; --agua-clr:#E0F3F3;
+  --ambar:#B87510; --ambar-clr:#FDF2E0;
+  --acerto:#146F50; --acerto-clr:#E2F3EC;
+  --erro:#B23A2B; --erro-clr:#FBEAE7;
+  --raio:14px;
+  --sombra:0 1px 2px rgba(20,36,61,.06), 0 8px 24px rgba(20,36,61,.06);
+  --display:'Fraunces', Georgia, 'Times New Roman', serif;
+  --corpo:'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+img,pre,table,iframe{max-width:100%}
+body{
+  font-family:var(--corpo); color:var(--tinta); background:var(--papel2);
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--papel3) 1px, transparent 1px);
+  background-size:100% 32px;
+}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.2; margin:0}
+p{margin:0 0 .8em}
+button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; background:none; color:inherit}
+:focus-visible{outline:3px solid var(--agua); outline-offset:2px; border-radius:6px}
+
+.wrap{max-width:920px; margin:0 auto; padding:0 18px; width:100%}
+.tabela-rolagem{width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.tela{display:none} .tela.on{display:block}
+
+/* ---------- topo ---------- */
+.topo{background:var(--papel); border-bottom:1px solid var(--linha); position:sticky; top:0; z-index:40}
+.topo .wrap{display:flex; align-items:center; gap:10px; height:60px}
+.marca{display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:-.01em; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.selo{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--agua);display:grid;place-items:center;color:#fff;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px}
+.topo-dir{margin-left:auto; display:flex; align-items:center; gap:8px; flex:0 0 auto}
+
+/* ---------- hero ---------- */
+.hero{padding:44px 0 28px}
+.olho{font-family:var(--mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--agua); font-weight:600}
+.hero h1{font-size:clamp(30px,5.4vw,46px); margin:12px 0 10px; letter-spacing:-.02em}
+.hero h1 em{font-style:italic; color:var(--agua)}
+.hero p.sub{color:var(--tinta2); max-width:56ch; font-size:17px}
+
+/* folha de respostas — elemento-assinatura */
+.folha{background:var(--papel); border:1px solid var(--linha); border-radius:var(--raio); padding:14px 16px; box-shadow:var(--sombra); margin:22px 0 0}
+.folha-tit{display:flex; align-items:center; justify-content:space-between; gap:12px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--tinta3); margin-bottom:10px}
+.grade{display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:6px}
+.bolha{display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 2px; border-radius:9px; border:1px solid var(--linha); background:var(--papel); transition:.12s}
+.bolha:hover{border-color:var(--agua); transform:translateY(-1px)}
+.bolha .n{font-family:var(--mono); font-size:10px; color:var(--tinta3)}
+.bolha .pts{display:flex; gap:2px}
+.bolha .pt{width:6px;height:6px;border-radius:50%;background:var(--papel3)}
+.bolha.feita .pt.sel{background:var(--agua)}
+.bolha.atual{border-color:var(--agua); box-shadow:0 0 0 2px var(--agua-clr)}
+.bolha.marcada{background:var(--ambar-clr); border-color:#EBC98F}
+.bolha.certa{background:var(--acerto-clr); border-color:#A8D8C4}
+.bolha.errada{background:var(--erro-clr); border-color:#EDB6AC}
+
+/* ---------- cartões de modo ---------- */
+.modos{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:14px; margin:26px 0}
+.modo{background:var(--papel); border:1px solid var(--linha); border-radius:var(--raio); padding:18px; text-align:left; box-shadow:var(--sombra); transition:.15s; display:flex; flex-direction:column; gap:6px}
+.modo:hover{border-color:var(--agua); transform:translateY(-2px)}
+.modo .tag{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--agua); font-weight:600}
+.modo h3{font-size:18px}
+.modo p{font-size:14px; color:var(--tinta2); margin:0}
+.modo .meta{margin-top:6px; font-size:12.5px; color:var(--tinta3); font-family:var(--mono)}
+
+.bloco{background:var(--papel); border:1px solid var(--linha); border-radius:var(--raio); padding:20px; box-shadow:var(--sombra); margin:18px 0}
+.bloco h2{font-size:21px; margin-bottom:10px}
+.bloco h3{font-size:16px; font-family:var(--corpo); font-weight:700; margin:16px 0 6px}
+
+.btn{display:inline-flex; align-items:center; gap:8px; background:var(--agua); color:#fff; padding:11px 20px; border-radius:10px; font-weight:600; font-size:15px; transition:.15s}
+.btn:hover{background:var(--agua-esc)}
+.btn.sec{background:var(--papel); color:var(--tinta); border:1px solid var(--linha)}
+.btn.sec:hover{border-color:var(--agua); background:var(--agua-clr)}
+.btn.peq{padding:7px 13px; font-size:13.5px}
+@media (pointer:coarse){ .btn{min-height:44px} .chip{min-height:40px} .alt{min-height:48px} }
+.btn:disabled{opacity:.45; cursor:not-allowed}
+
+select,input[type=number]{font-family:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--linha);border-radius:9px;background:var(--papel);color:var(--tinta)}
+label.campo{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--tinta2)}
+.linha-campos{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+
+/* ---------- prova ---------- */
+.barra-prova{position:sticky; top:60px; z-index:30; background:var(--papel); border-bottom:1px solid var(--linha)}
+.barra-prova .wrap{display:flex; align-items:center; gap:10px; min-height:52px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px}
+.cronometro{font-family:var(--mono); font-size:17px; font-weight:700; letter-spacing:.02em; padding:4px 10px; border-radius:8px; background:var(--papel2)}
+.cronometro.alerta{background:var(--erro-clr); color:var(--erro)}
+.prog{flex:1 1 120px; height:6px; background:var(--papel3); border-radius:99px; overflow:hidden; min-width:60px}
+.prog i{display:block; height:100%; background:var(--agua); width:0; transition:width .25s}
+.cont-q{font-family:var(--mono); font-size:13px; color:var(--tinta2); white-space:nowrap}
+
+.texto-base{background:var(--papel); border:1px solid var(--linha); border-left:3px solid var(--agua); border-radius:10px; padding:16px 18px; margin:18px 0; font-size:15.5px}
+.texto-base .rot{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--agua); font-weight:600; display:block; margin-bottom:8px}
+.texto-base .fonte{font-size:12.5px; color:var(--tinta3); font-style:italic; margin:8px 0 0}
+.texto-base pre{font-family:var(--mono); font-size:13px; background:var(--papel2); padding:10px; border-radius:8px; overflow-x:auto; margin:10px 0}
+
+.questao{background:var(--papel); border:1px solid var(--linha); border-radius:var(--raio); padding:22px; box-shadow:var(--sombra); margin:16px 0}
+.q-topo{display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap}
+.q-num{font-family:var(--mono); font-size:12px; font-weight:700; color:#fff; background:var(--tinta); padding:3px 9px; border-radius:6px}
+.pill{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; padding:3px 9px; border-radius:99px; background:var(--papel2); color:var(--tinta2); border:1px solid var(--linha)}
+.enunciado{font-size:16.5px; margin-bottom:16px; overflow-wrap:break-word}
+.alt span:last-child{overflow-wrap:break-word; min-width:0}
+.texto-base{overflow-wrap:break-word}
+.alts{display:flex; flex-direction:column; gap:8px}
+.alt{display:flex; gap:12px; align-items:flex-start; text-align:left; padding:12px 14px; border:1px solid var(--linha); border-radius:11px; background:var(--papel); transition:.12s; width:100%}
+.alt:hover{border-color:var(--agua); background:var(--agua-clr)}
+.alt .letra{flex:0 0 26px; height:26px; border-radius:50%; border:1.5px solid var(--tinta3); display:grid; place-items:center; font-family:var(--mono); font-size:12px; font-weight:700; color:var(--tinta2)}
+.alt.sel{border-color:var(--agua); background:var(--agua-clr)}
+.alt.sel .letra{background:var(--agua); border-color:var(--agua); color:#fff}
+.alt.ok{border-color:var(--acerto); background:var(--acerto-clr)}
+.alt.ok .letra{background:var(--acerto); border-color:var(--acerto); color:#fff}
+.alt.nok{border-color:var(--erro); background:var(--erro-clr)}
+.alt.nok .letra{background:var(--erro); border-color:var(--erro); color:#fff}
+.alt[disabled]{cursor:default}
+.alt[disabled]:hover{border-color:var(--linha); background:var(--papel)}
+.alt.sel[disabled]:hover{background:var(--agua-clr)}
+.alt.ok[disabled]:hover{border-color:var(--acerto); background:var(--acerto-clr)}
+.alt.nok[disabled]:hover{border-color:var(--erro); background:var(--erro-clr)}
+
+.nav-q{display:flex; gap:10px; align-items:center; margin:16px 0 6px; flex-wrap:wrap}
+.nav-q .espaco{flex:1}
+
+.coment{margin-top:14px; padding:14px 16px; border-radius:11px; background:var(--papel2); border:1px solid var(--linha); font-size:14.5px}
+.coment .rot{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--agua); font-weight:600; display:block; margin-bottom:6px}
+
+/* ---------- resultado ---------- */
+.placar{display:flex; align-items:center; gap:24px; flex-wrap:wrap}
+.nota{font-family:var(--display); font-size:clamp(44px,11vw,64px); font-weight:700; line-height:1; letter-spacing:-.03em}
+.nota small{font-size:22px; color:var(--tinta3); font-weight:400}
+.faixa{padding:6px 14px; border-radius:99px; font-size:13.5px; font-weight:600}
+.barras{display:flex; flex-direction:column; gap:11px; margin-top:6px}
+.barra-item{display:grid; grid-template-columns:130px 1fr 62px; gap:12px; align-items:center; font-size:14px}
+.barra-trilho{height:11px; background:var(--papel3); border-radius:99px; overflow:hidden}
+.barra-trilho i{display:block; height:100%; border-radius:99px; transition:width .5s}
+.barra-val{font-family:var(--mono); font-size:13px; color:var(--tinta2); text-align:right}
+
+.aviso{border-left:3px solid var(--ambar); background:var(--ambar-clr); padding:13px 16px; border-radius:10px; font-size:14px; margin:14px 0}
+.filtros{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0}
+.chip{padding:7px 14px; border-radius:99px; border:1px solid var(--linha); background:var(--papel); font-size:13.5px; font-weight:600; color:var(--tinta2)}
+.chip.on{background:var(--tinta); color:#fff; border-color:var(--tinta)}
+
+table.hist{width:100%; border-collapse:collapse; font-size:14px}
+table.hist th,table.hist td{padding:9px 8px; border-bottom:1px solid var(--linha); text-align:left}
+table.hist th{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--tinta3); font-weight:600}
+
+.rodape{padding:34px 0 50px; color:var(--tinta3); font-size:13px; text-align:center}
+.rodape a{color:var(--agua)}
+
+.vazio{text-align:center; padding:30px 10px; color:var(--tinta3)}
+
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  .hero{padding:30px 0 20px}
+  .questao{padding:16px}
+  .bloco{padding:16px}
+  .barra-item{grid-template-columns:104px 1fr 54px; gap:10px; font-size:13px}
+}
+@media (max-width:560px){
+  .marca{font-size:16px}
+  .selo{width:26px;height:26px;font-size:9px;border-radius:7px}
+  .topo .wrap{gap:8px}
+  .btn.peq{padding:7px 10px; font-size:12.5px}
+  .barra-prova .wrap{padding:8px 14px}
+  .prog{order:3; flex-basis:100%}
+  .cronometro{font-size:15px}
+  .linha-campos{flex-direction:column; align-items:stretch}
+  .linha-campos .btn{justify-content:center}
+  .nav-q .btn{flex:1 1 auto; justify-content:center}
+  .nav-q .espaco{display:none}
+  .texto-base pre{font-size:11.5px}
+  .alt{padding:11px 12px; gap:10px}
+  .enunciado{font-size:16px}
+  .dica-teclado{display:none}
+}
+@media (max-width:400px){
+  .grade{grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:5px}
+  .barra-item{grid-template-columns:80px 1fr 46px; gap:8px; font-size:12px}
+  .bolha .n{font-size:9px}
+  .bolha .pt{width:5px;height:5px}
+  .placar{gap:14px}
+}
+@media (pointer:coarse){ .dica-teclado{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+@media print{
+  .topo,.barra-prova,.nav-q,.folha,.filtros,.btn{display:none!important}
+  body{background:#fff} .questao,.bloco{box-shadow:none; break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <div class="marca"><span class="selo">ETEC</span> Simulado</div>
+    <div class="topo-dir">
+      <button class="btn sec peq" id="btn-progresso">Progresso</button>
+      <button class="btn sec peq" id="btn-inicio">Início</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= INÍCIO ================= -->
+<main class="tela on" id="tela-inicio">
+  <div class="wrap">
+    <section class="hero">
+      <span class="olho">Treino para o Vestibulinho das Etecs</span>
+      <h1>50 questões. 4 horas.<br><em>Uma prova nova a cada treino.</em></h1>
+      <p class="sub">O simulador monta provas inéditas seguindo a estrutura real do exame do Centro Paula Souza: questões objetivas com 5 alternativas, textos-base curtos, tema único que atravessa todas as matérias e conteúdo de Ensino Fundamental II.</p>
+      <div class="folha">
+        <div class="folha-tit"><span>Folha de respostas</span><span id="folha-legenda">50 questões · A B C D E</span></div>
+        <div class="grade" id="grade-demo"></div>
+      </div>
+    </section>
+
+    <h2 style="font-size:22px;margin-top:30px">Escolha o treino</h2>
+    <div class="modos">
+      <button class="modo" data-modo="completo">
+        <span class="tag">Prova inteira</span>
+        <h3>Simulado completo</h3>
+        <p>50 questões na mesma proporção de matérias do exame oficial.</p>
+        <span class="meta">4h · como no dia da prova</span>
+      </button>
+      <button class="modo" data-modo="rapido">
+        <span class="tag">Meia hora livre</span>
+        <h3>Treino rápido</h3>
+        <p>20 questões sorteadas de todas as matérias, com tempo proporcional.</p>
+        <span class="meta">1h36 · bom para o dia a dia</span>
+      </button>
+      <button class="modo" data-modo="materia">
+        <span class="tag">Foco</span>
+        <h3>Treinar uma matéria</h3>
+        <p>Escolha a matéria e a quantidade de questões. Sem cronômetro.</p>
+        <span class="meta">você define o tamanho</span>
+      </button>
+      <button class="modo" data-modo="erros">
+        <span class="tag">Revisão</span>
+        <h3>Só o que errei</h3>
+        <p>Refaz as questões que você errou nos simulados anteriores.</p>
+        <span class="meta" id="meta-erros">nenhum erro registrado ainda</span>
+      </button>
+    </div>
+
+    <div class="bloco" id="bloco-materia" style="display:none">
+      <h2>Treinar uma matéria</h2>
+      <div class="linha-campos">
+        <label class="campo">Matéria
+          <select id="sel-materia"></select>
+        </label>
+        <label class="campo">Quantidade
+          <select id="sel-qtd"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+        </label>
+        <button class="btn" id="btn-comecar-materia">Começar</button>
+        <button class="btn sec" id="btn-cancelar-materia">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <h2>Como esta prova funciona de verdade</h2>
+      <p>Confira sempre o edital vigente em <a href="https://vestibulinho.etec.sp.gov.br" target="_blank" rel="noopener">vestibulinho.etec.sp.gov.br</a>. O que vale hoje:</p>
+      <ul style="margin:0;padding-left:20px;color:var(--tinta2)">
+        <li><strong>50 questões objetivas</strong>, cinco alternativas, apenas uma correta.</li>
+        <li><strong>4 horas</strong> de duração. <strong>Não há redação</strong> na prova do Ensino Médio e do 1º módulo técnico.</li>
+        <li>A nota é o <strong>número de acertos</strong>: cada questão vale 1 ponto, todas com o mesmo peso.</li>
+        <li>O conteúdo cobrado é o do <strong>Ensino Fundamental II (6º ao 9º ano)</strong>, pela BNCC — Linguagens, Matemática, Ciências da Natureza, História e Geografia.</li>
+        <li>As provas recentes têm um <strong>tema central</strong> que costura todas as matérias (a de 1º sem/2026 girou inteira em torno da relação entre humanos e animais).</li>
+        <li>Quase toda questão parte de um <strong>texto, gráfico ou imagem</strong>: ler bem é a habilidade mais cobrada.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<!-- ================= PROVA ================= -->
+<main class="tela" id="tela-prova">
+  <div class="barra-prova">
+    <div class="wrap">
+      <span class="cronometro" id="cronometro">--:--:--</span>
+      <span class="prog"><i id="prog-barra"></i></span>
+      <span class="cont-q" id="cont-q">0 / 0</span>
+      <button class="btn sec peq" id="btn-entregar">Entregar</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="area-questao"></div>
+    <div class="nav-q">
+      <button class="btn sec" id="btn-ant">← Anterior</button>
+      <button class="btn sec" id="btn-marcar">Marcar para revisar</button>
+      <span class="espaco"></span>
+      <button class="btn" id="btn-prox">Próxima →</button>
+    </div>
+    <div class="folha">
+      <div class="folha-tit"><span>Folha de respostas</span><span id="folha-status">0 respondidas</span></div>
+      <div class="grade" id="grade-prova"></div>
+    </div>
+    <p class="rodape dica-teclado">Dica: use as teclas <strong>A</strong>–<strong>E</strong> para responder e as setas <strong>←</strong> <strong>→</strong> para navegar.</p>
+  </div>
+</main>
+
+<!-- ================= RESULTADO ================= -->
+<main class="tela" id="tela-resultado">
+  <div class="wrap">
+    <div class="bloco" style="margin-top:26px">
+      <span class="olho" id="res-modo">Resultado</span>
+      <div class="placar" style="margin-top:12px">
+        <div class="nota" id="res-nota">0<small id="res-total">/50</small></div>
+        <div>
+          <div class="faixa" id="res-faixa">—</div>
+          <p style="margin:8px 0 0;color:var(--tinta2);font-size:14px" id="res-detalhe"></p>
+        </div>
+      </div>
+      <div class="aviso" id="res-aviso"></div>
+      <h3>Acertos por matéria</h3>
+      <div class="barras" id="res-barras"></div>
+      <div class="nav-q" style="margin-top:20px">
+        <button class="btn" id="btn-ver-gabarito">Ver gabarito comentado</button>
+        <button class="btn sec" id="btn-refazer">Refazer esta prova</button>
+        <button class="btn sec" id="btn-novo">Fazer outro simulado</button>
+        <button class="btn sec" id="btn-imprimir">Imprimir</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= REVISÃO ================= -->
+<main class="tela" id="tela-revisao">
+  <div class="wrap">
+    <div class="bloco" style="margin-top:26px">
+      <h2>Gabarito comentado</h2>
+      <p style="color:var(--tinta2);font-size:14.5px;margin:0">Cada questão traz a alternativa correta e o porquê. Leia principalmente as que você errou — é aí que a nota sobe.</p>
+      <div class="filtros" id="filtros-rev">
+        <button class="chip on" data-f="todas">Todas</button>
+        <button class="chip" data-f="erradas">Só as que errei</button>
+        <button class="chip" data-f="marcadas">Marcadas</button>
+        <button class="chip" data-f="brancos">Deixadas em branco</button>
+      </div>
+    </div>
+    <div id="area-revisao"></div>
+    <div class="nav-q" style="margin-bottom:40px">
+      <button class="btn sec" id="btn-volta-res">← Voltar ao resultado</button>
+      <button class="btn" id="btn-novo2">Fazer outro simulado</button>
+    </div>
+  </div>
+</main>
+
+<!-- ================= PROGRESSO ================= -->
+<main class="tela" id="tela-progresso">
+  <div class="wrap">
+    <div class="bloco" style="margin-top:26px">
+      <h2>Meu progresso</h2>
+      <div class="tabela-rolagem"><div id="area-progresso"></div></div>
+    </div>
+    <div class="bloco">
+      <h2>Desempenho por matéria</h2>
+      <div class="barras" id="prog-barras"></div>
+    </div>
+    <div class="nav-q" style="margin-bottom:40px">
+      <button class="btn" id="btn-prog-inicio">Voltar ao início</button>
+      <button class="btn sec" id="btn-limpar">Apagar histórico</button>
+    </div>
+  </div>
+</main>
+
+<footer class="rodape wrap">
+  Simulador de treino com questões autorais no formato do Vestibulinho das Etecs.<br>
+  Não é material oficial do Centro Paula Souza. Provas e gabaritos reais: <a href="https://vestibulinho.etec.sp.gov.br/provas-gabaritos/" target="_blank" rel="noopener">vestibulinho.etec.sp.gov.br/provas-gabaritos</a>
+</footer>
+<script>
+const TEXTOS = {
+tA1:{rot:"Texto — Disponibilidade de água no Brasil", corpo:"<p>O Brasil concentra cerca de 12% de toda a água doce superficial do planeta, mas essa abundância esconde um problema de endereço. A região Norte, onde vive menos de 10% da população brasileira, responde por aproximadamente 68% da água doce disponível no país, enquanto o Sudeste, que abriga quase 42% dos habitantes, dispõe de cerca de 6%.</p><p>O resultado é que a maior parte da água está longe de onde estão as pessoas, as indústrias e as lavouras. Reservatórios que abastecem grandes metrópoles operam no limite em anos de chuva abaixo da média, e a solução não passa apenas por trazer mais água: passa por perder menos. Cerca de 37% da água tratada no país se perde antes de chegar à torneira, em vazamentos, ligações irregulares e falhas de medição.</p>", fonte:"Texto elaborado para este simulado com base em dados da Agência Nacional de Águas e do Sistema Nacional de Informações sobre Saneamento."},
+tA2:{rot:"Texto — Onde a água vai dentro de casa", corpo:"<p>Estimativas de consumo doméstico ajudam a enxergar o tamanho de cada hábito:</p><pre>Banho de 15 minutos ................ 180 litros\nDescarga (por acionamento) ......... 6 litros\nEscovar os dentes com a torneira\n  aberta por 2 minutos ............. 12 litros\nMáquina de lavar (1 ciclo) ........ 135 litros\nLavar a calçada com mangueira\n  por 15 minutos ................... 280 litros</pre>", fonte:"Tabela elaborada para este simulado a partir de estimativas de companhias de saneamento."},
+tA3:{rot:"Texto — O córrego", corpo:"<p>Atrás da casa da minha avó passava um rio que ninguém chamava de rio. Era o córrego. No inverno ele quase sumia entre as pedras; nas chuvas de janeiro, crescia e levava embora o que encontrasse pela frente — sandálias, baldes, a paciência dos vizinhos. Eu passava as tardes ali, com os pés na água fria, convencido de que aquele fio de água ia dar no mar.</p><p>Voltei ao bairro quinze anos depois. O córrego continua lá, debaixo do asfalto. Passa por uma galeria de concreto e não molha mais o pé de ninguém. Quando chove forte, ele lembra que existe e devolve à rua tudo o que a rua lhe entregou.</p>", fonte:"Crônica escrita para este simulado."},
+tA4:{rot:"Texto — Água doce no semiárido", corpo:"<p>No semiárido brasileiro, poços perfurados em terreno cristalino costumam fornecer água salobra, imprópria para o consumo. Desde 2012, o Programa Água Doce instala equipamentos de osmose reversa em comunidades rurais: a água é empurrada sob pressão através de uma membrana que retém os sais. De cada 100 litros tratados, cerca de 40 litros saem potáveis e 60 litros formam o concentrado, uma água ainda mais salgada.</p><p>Descartar esse concentrado diretamente no solo esteriliza a terra. Por isso, ele é encaminhado para tanques onde se cria tilápia ou se irriga a erva-sal, planta tolerante à salinidade usada como forragem para caprinos e ovinos.</p>", fonte:"Texto elaborado para este simulado com base em informações do Programa Água Doce (Ministério do Meio Ambiente)."},
+tA5:{rot:"Texto — Geleiras e o nível do mar", corpo:"<p>O derretimento das geleiras continentais, como as da Groenlândia e da Antártida, é uma das principais causas da elevação do nível médio dos oceanos. Diferentemente do gelo marinho, que já flutua na água, o gelo apoiado sobre o continente acrescenta água nova ao mar quando derrete.</p><p>Some-se a isso a dilatação térmica: a água do oceano, ao se aquecer, passa a ocupar um volume maior. Os dois processos somados explicam a maior parte da subida observada no último século.</p>", fonte:"Texto elaborado para este simulado com base em relatórios do IPCC."},
+
+tB1:{rot:"Texto — Inteligência artificial e trabalho", corpo:"<p>Quando o caixa eletrônico chegou aos bancos, previa-se o fim do emprego de caixa. O número de caixas por agência caiu, mas o custo menor de operar uma agência fez os bancos abrirem mais agências — e, por um tempo, o total de empregados cresceu. A história raramente é “a máquina eliminou o trabalho”; costuma ser “a máquina mudou o que o trabalho é”.</p><p>Com a inteligência artificial generativa, a discussão voltou. Tarefas que envolvem escrever um primeiro rascunho, resumir documentos ou gerar código repetitivo passaram a ser automatizáveis. Analistas divergem: alguns projetam desaparecimento de ocupações inteiras; outros apostam que o efeito principal será deslocar profissionais para atividades de revisão, supervisão e julgamento. O que os dois lados admitem é que a distribuição dos ganhos depende menos da tecnologia e mais de escolhas políticas e educacionais.</p>", fonte:"Texto elaborado para este simulado."},
+tB2:{rot:"Texto — A cidade e o deslocamento", corpo:"<p>Em uma metrópole brasileira, o tempo médio gasto no trajeto entre casa e trabalho supera uma hora por dia para quem depende de transporte coletivo — e é significativamente maior para moradores das periferias, onde a oferta de emprego é menor. Um automóvel particular ocupa, em média, cerca de dez vezes mais espaço por passageiro transportado do que um ônibus lotado, o que ajuda a explicar por que ampliar avenidas raramente resolve congestionamentos por muito tempo: vias mais rápidas atraem mais carros até que o tempo de viagem volte ao patamar anterior, fenômeno conhecido como demanda induzida.</p>", fonte:"Texto elaborado para este simulado."},
+tB3:{rot:"Texto — Modo avião", corpo:"<p>Meu pai me deu o celular no dia em que fiz treze anos e, junto, uma frase que eu não entendi: “agora você nunca mais vai ficar sozinha”. Achei bonito. Levei quase dois anos para descobrir que era um aviso.</p><p>Descobri numa quarta-feira de chuva, quando a energia caiu no prédio inteiro e a bateria acabou. Fiquei sentada no chão da sala, ouvindo a água bater na janela, e me lembrei de que existia um som ali. Naquela hora entendi que eu não tinha ficado sozinha nem por um minuto nos últimos dois anos — e que sentir falta de silêncio também é uma forma de fome.</p>", fonte:"Conto escrito para este simulado."},
+tB4:{rot:"Texto — De onde vem a eletricidade brasileira", corpo:"<p>A matriz elétrica brasileira é uma das mais renováveis do mundo. As usinas hidrelétricas ainda respondem pela maior parte da geração, mas a expansão recente veio sobretudo da energia eólica e da solar, concentradas no Nordeste e no interior de Minas Gerais. Termelétricas movidas a gás natural, carvão ou óleo funcionam como reserva: entram em operação quando os reservatórios estão baixos, e é nesses períodos que a conta de luz sobe, com as bandeiras tarifárias.</p><p>A vantagem ambiental tem um contraponto: fontes eólica e solar dependem do vento e do sol, e por isso exigem armazenamento ou usinas de apoio para garantir fornecimento contínuo.</p>", fonte:"Texto elaborado para este simulado com base em dados do Operador Nacional do Sistema Elétrico."},
+tB5:{rot:"Texto — Campanha: seu celular velho não é lixo comum", corpo:"<p>Não jogue no lixo. Não guarde na gaveta. Leve seu aparelho antigo a um ponto de coleta.</p><p>Um único celular descartado de forma incorreta pode liberar chumbo, cádmio e mercúrio no solo e na água. Esses metais não se decompõem: acumulam-se nos organismos e sobem pela cadeia alimentar até a nossa mesa. Ao mesmo tempo, cada tonelada de celulares contém mais ouro do que uma tonelada de minério bruto. Recicle. O que você descarta ainda vale — e ainda pesa.</p>", fonte:"Peça de campanha escrita para este simulado."},
+
+tC1:{rot:"Texto — O que o rótulo conta", corpo:"<p>Desde outubro de 2022, alimentos industrializados vendidos no Brasil devem trazer na frente da embalagem uma lupa preta indicando alto teor de açúcar adicionado, gordura saturada ou sódio. A regra da Anvisa substituiu um modelo em que essa informação só aparecia na tabela nutricional, no verso, em letras pequenas.</p><p>A rotulagem frontal não proíbe nada nem afirma que o produto faz mal: ela apenas torna visível, no momento da escolha, uma informação que já existia. Estudos de outros países que adotaram medidas semelhantes indicam mudanças modestas, porém consistentes, na composição dos produtos — muitas indústrias preferiram reformular receitas a estampar a lupa.</p>", fonte:"Texto elaborado para este simulado com base em normas da Anvisa."},
+tC2:{rot:"Texto — Quem produz a comida do prato", corpo:"<p>O Censo Agropecuário de 2017 contou 3,9 milhões de estabelecimentos de agricultura familiar no Brasil: 77% do total de estabelecimentos rurais, ocupando 23% da área e respondendo por 23% do valor da produção agropecuária. Em alguns produtos, porém, o peso é bem maior: a agricultura familiar responde por cerca de 80% da produção de mandioca e por parcelas expressivas do feijão e do leite.</p><p>A frase de que “a agricultura familiar produz 70% dos alimentos consumidos no Brasil”, muito repetida, não encontra respaldo nos dados do Censo. Isso não diminui sua importância: é ela que ocupa mais gente no campo e que abastece boa parte dos mercados locais.</p>", fonte:"Texto elaborado para este simulado com base no Censo Agropecuário 2017 (IBGE)."},
+tC3:{rot:"Texto — A cozinha da minha avó", corpo:"<p>A cozinha da minha avó tinha um relógio que atrasava e ninguém consertava. Dizia ela que naquela casa a hora certa era a do feijão: quando a panela começava a chiar de um jeito específico, era meio-dia, e não adiantava o relógio dizer o contrário.</p><p>Aprendi ali que temperar é uma forma de conversar. Ela nunca mediu nada; ia provando e me passava a colher, e eu, com nove anos, decidia o destino do almoço de sete pessoas. Hoje eu tenho balança, cronômetro e uma prateleira de temperos com nome em inglês. Faço o mesmo feijão. Não fica igual.</p>", fonte:"Crônica escrita para este simulado."},
+tC4:{rot:"Texto — Fome e insegurança alimentar", corpo:"<p>O Brasil produz alimentos em quantidade muito superior à necessária para alimentar sua população, e ainda assim milhões de pessoas convivem com insegurança alimentar. O nó não está na produção, mas no acesso: renda insuficiente, desemprego, preço dos alimentos básicos e desigualdade regional determinam quem consegue comprar o que está disponível.</p><p>Pesquisadores chamam de “desertos alimentares” as áreas urbanas onde não há oferta de alimentos frescos a preço acessível num raio caminhável — bairros em que é mais fácil comprar um salgadinho do que uma cebola.</p>", fonte:"Texto elaborado para este simulado."},
+tC5:{rot:"Texto — Micro-organismos à mesa", corpo:"<p>Iogurte, pão, queijo, chucrute e cerveja têm algo em comum: dependem de micro-organismos que transformam a matéria-prima. No iogurte, bactérias convertem a lactose do leite em ácido láctico — a acidez faz as proteínas se agruparem e o leite ganhar consistência, além de dificultar o crescimento de micro-organismos indesejados. No pão, fungos do gênero <em>Saccharomyces</em> consomem açúcares e liberam gás carbônico, que fica preso na rede de glúten e faz a massa crescer.</p><p>Fermentar, portanto, foi por milênios uma tecnologia de conservação antes de virar uma questão de sabor.</p>", fonte:"Texto elaborado para este simulado."}
+};
+
+const BANCO = [
+/* ============ EIXO A — ÁGUA, CLIMA E AMBIENTE ============ */
+{id:"A-P1",d:"portugues",e:"agua",t:"tA1",n:1,h:"Ideia central",
+ q:"A ideia central do texto é a de que o Brasil",
+ a:["enfrenta escassez absoluta de água doce e depende de importação do recurso.",
+    "possui muita água doce, mas distribuída de forma desigual em relação à população.",
+    "desperdiça pouca água tratada, ao contrário do que se costuma afirmar.",
+    "concentra sua população justamente nas regiões mais ricas em água.",
+    "resolveu o problema do abastecimento ao construir grandes reservatórios."],
+ c:1, x:"O texto afirma que o país tem cerca de 12% da água doce superficial do planeta, mas que essa abundância “esconde um problema de endereço”: a água está longe de onde estão as pessoas."},
+{id:"A-P2",d:"portugues",e:"agua",t:"tA1",n:2,h:"Conectivos e coesão",
+ q:"No trecho “... responde por aproximadamente 68% da água doce disponível no país, enquanto o Sudeste, que abriga quase 42% dos habitantes, dispõe de cerca de 6%”, a conjunção “enquanto” estabelece uma relação de",
+ a:["tempo, indicando que as duas medições foram feitas simultaneamente.",
+    "contraste, opondo a situação das duas regiões.",
+    "causa, explicando por que o Sudeste dispõe de menos água.",
+    "conclusão, retomando o dado apresentado anteriormente.",
+    "condição, apresentando uma exigência para que o dado se confirme."],
+ c:1, x:"Embora “enquanto” possa marcar simultaneidade, aqui ele contrapõe duas realidades opostas: muita água e pouca gente no Norte; pouca água e muita gente no Sudeste."},
+{id:"A-P3",d:"portugues",e:"agua",t:"tA3",n:2,h:"Interpretação literária",
+ q:"A passagem “convencido de que aquele fio de água ia dar no mar” revela",
+ a:["o conhecimento técnico do narrador sobre a rede hidrográfica da região.",
+    "o olhar infantil do narrador, que atribuía grandeza a um curso de água pequeno.",
+    "a intenção do narrador de denunciar a poluição do córrego naquela época.",
+    "o medo que o narrador sentia da força das águas durante as cheias.",
+    "a certeza do narrador de que o córrego seria canalizado no futuro."],
+ c:1, x:"O adjetivo “convencido” e a expressão “fio de água” marcam o contraste entre o tamanho real do córrego e a dimensão que a criança lhe atribuía."},
+{id:"A-P4",d:"portugues",e:"agua",t:"tA3",n:2,h:"Referência pronominal",
+ q:"Em “devolve à rua tudo o que a rua lhe entregou”, o pronome “lhe” retoma",
+ a:["o asfalto.","a avó do narrador.","o córrego.","o narrador.","o bairro."],
+ c:2, x:"Quem recebe o que a rua entrega é o córrego, sujeito das ações do período: “ele lembra que existe e devolve...”."},
+{id:"A-P5",d:"portugues",e:"agua",t:"tA3",n:2,h:"Tempos verbais",
+ q:"No primeiro parágrafo, o emprego das formas verbais “passava”, “crescia” e “levava” indica ações",
+ a:["pontuais, ocorridas uma única vez no passado.",
+    "habituais, que se repetiam ao longo de um período do passado.",
+    "futuras em relação ao momento da narrativa.",
+    "hipotéticas, que dependeriam de uma condição.",
+    "concluídas imediatamente antes de outra ação passada."],
+ c:1, x:"O pretérito imperfeito do indicativo expressa, nesse contexto, ações habituais e repetidas no passado — a rotina do córrego e do menino."},
+{id:"A-P6",d:"portugues",e:"agua",t:"tA4",n:2,h:"Compreensão de texto informativo",
+ q:"De acordo com o texto, o concentrado gerado pela osmose reversa",
+ a:["é devolvido ao poço, para ser tratado novamente e virar água potável.",
+    "é descartado no solo, prática recomendada por adubar a terra do entorno.",
+    "corresponde a 40% do volume tratado e é usado para consumo humano.",
+    "é reaproveitado na criação de peixes e no cultivo de uma planta tolerante ao sal.",
+    "não representa problema ambiental, por conter apenas água e sal comum."],
+ c:3, x:"O texto informa que o concentrado (60% do volume) esteriliza o solo se descartado diretamente e, por isso, vai para tanques de criação de tilápia ou para a irrigação da erva-sal."},
+{id:"A-P7",d:"portugues",e:"agua",n:2,h:"Variação linguística",
+ q:"Leia o diálogo em um posto de saúde:<br>— Ô, moço, essa água aí do bebedouro é boa de beber?<br>— É tratada, sim, senhora. Pode beber sem medo.<br><br>Sobre a fala da senhora, é correto afirmar que ela",
+ a:["contém erros graves de português que comprometem a comunicação.",
+    "usa uma variedade coloquial adequada à situação informal em que ocorre.",
+    "revela desconhecimento das regras da língua e deve ser corrigida pelo interlocutor.",
+    "pertence à norma-padrão escrita, exigida em situações formais.",
+    "é incompreensível fora da região em que foi produzida."],
+ c:1, x:"Variedades coloquiais não são erradas: são adequadas a determinadas situações. A comunicação se realiza plenamente, como mostra a resposta obtida."},
+{id:"A-P8",d:"portugues",e:"agua",n:2,h:"Relações de sentido",
+ q:"“As cidades brasileiras convivem com enchentes cada vez mais frequentes, uma vez que a impermeabilização do solo impede a infiltração da água da chuva.”<br>A expressão destacada “uma vez que” introduz",
+ a:["uma condição.","uma causa.","uma finalidade.","uma concessão.","uma comparação."],
+ c:1, x:"“Uma vez que” equivale a “porque”: apresenta a causa do fato enunciado na oração anterior."},
+{id:"A-P9",d:"portugues",e:"agua",n:2,h:"Voz verbal",
+ q:"Assinale a alternativa que apresenta, na voz passiva, a frase “As estações de tratamento captam a água dos rios”.",
+ a:["A água dos rios captou as estações de tratamento.",
+    "Captam-se as estações de tratamento da água dos rios.",
+    "A água dos rios é captada pelas estações de tratamento.",
+    "As estações de tratamento são captadas pela água dos rios.",
+    "A água dos rios captava as estações de tratamento."],
+ c:2, x:"Na voz passiva, o objeto direto (“a água dos rios”) vira sujeito, o verbo é acompanhado de “ser” e o antigo sujeito vira agente da passiva."},
+{id:"A-M1",d:"matematica",e:"agua",t:"tA1",n:2,h:"Razão e proporção",
+ q:"Com base nos percentuais de água disponível apresentados no texto, a região Norte dispõe de um volume aproximadamente quantas vezes maior que o do Sudeste?",
+ a:["11 vezes.","12 vezes.","34 vezes.","62 vezes.","68 vezes."],
+ c:0, x:"Basta dividir os percentuais: 68 ÷ 6 ≈ 11,3. Logo, cerca de 11 vezes."},
+{id:"A-M2",d:"matematica",e:"agua",t:"tA2",n:2,h:"Grandezas proporcionais",
+ q:"Segundo a tabela, um banho de 15 minutos consome 180 litros. Se uma pessoa reduzir o banho diário para 8 minutos, a economia de água ao fim de 30 dias será de",
+ a:["840 litros.","2 520 litros.","2 880 litros.","3 600 litros.","5 400 litros."],
+ c:1, x:"O chuveiro gasta 180 ÷ 15 = 12 L/min. A redução é de 7 min por dia: 7 × 12 = 84 L/dia. Em 30 dias, 84 × 30 = 2 520 L."},
+{id:"A-M3",d:"matematica",e:"agua",n:2,h:"Volume de sólidos",
+ q:"Uma caixa d'água tem formato de cilindro com 1 metro de raio da base e 2 metros de altura. Usando π = 3,14 e sabendo que 1 m³ = 1 000 litros, a capacidade dessa caixa é de",
+ a:["628 litros.","3 140 litros.","6 280 litros.","12 560 litros.","62 800 litros."],
+ c:2, x:"V = π · r² · h = 3,14 × 1² × 2 = 6,28 m³, ou seja, 6 280 litros."},
+{id:"A-M4",d:"matematica",e:"agua",n:2,h:"Média aritmética",
+ q:"Uma estação registrou a chuva acumulada, em milímetros, no primeiro semestre: 240, 200, 160, 80, 60 e 20. A média mensal de chuva nesse período foi de aproximadamente",
+ a:["110 mm.","118 mm.","120 mm.","127 mm.","152 mm."],
+ c:3, x:"A soma é 760 mm. Dividindo por 6 meses: 760 ÷ 6 ≈ 126,7 mm, aproximadamente 127 mm."},
+{id:"A-M5",d:"matematica",e:"agua",n:3,h:"Unidades de medida",
+ q:"Uma torneira mal fechada pinga 30 gotas por minuto. Considerando que cada gota tem 0,25 mL, o desperdício em 24 horas é de",
+ a:["0,45 litro.","1,08 litro.","5,4 litros.","7,2 litros.","10,8 litros."],
+ c:4, x:"Em um dia: 30 × 60 × 24 = 43 200 gotas. Multiplicando por 0,25 mL, temos 10 800 mL = 10,8 litros."},
+{id:"A-B1",d:"biologia",e:"agua",n:2,h:"Ciclo da água e vegetação",
+ q:"A Amazônia é descrita como fonte dos chamados “rios voadores”, massas de umidade que se deslocam para o Centro-Sul do continente. Esse fenômeno se explica porque as árvores",
+ a:["absorvem o vapor da atmosfera e o armazenam nas folhas até a estação seca.",
+    "liberam grande quantidade de vapor de água pela transpiração, alimentando a umidade do ar.",
+    "produzem água nova a partir do gás carbônico retirado da atmosfera.",
+    "impedem a evaporação da água dos rios ao sombrear a superfície.",
+    "retiram água salgada do solo e a devolvem dessalinizada ao ar."],
+ c:1, x:"A evapotranspiração da floresta devolve à atmosfera enormes volumes de vapor de água, que são transportados pelos ventos e voltam como chuva em outras regiões."},
+{id:"A-B2",d:"biologia",e:"agua",n:2,h:"Impactos ambientais",
+ q:"O lançamento de esgoto sem tratamento em um lago provoca eutrofização. Esse processo ocorre porque",
+ a:["o excesso de nutrientes favorece a proliferação de algas, e a decomposição posterior consome o oxigênio dissolvido.",
+    "o esgoto aquece a água, elevando a temperatura acima do tolerado pelos peixes.",
+    "os detergentes tornam a água mais densa, impedindo a entrada de luz.",
+    "a matéria orgânica libera oxigênio em excesso, causando intoxicação nos peixes.",
+    "os nutrientes eliminam as algas, deixando os peixes sem alimento."],
+ c:0, x:"Nitrogênio e fósforo em excesso disparam o crescimento de algas; quando elas morrem, a decomposição por bactérias aeróbias consome o oxigênio dissolvido e provoca mortandade de peixes."},
+{id:"A-B3",d:"biologia",e:"agua",n:2,h:"Doenças de veiculação hídrica",
+ q:"Após uma enchente, agentes de saúde orientam a população a evitar contato com a água acumulada e a procurar atendimento em caso de febre e dor muscular intensa. A principal doença associada a essa recomendação é a leptospirose, transmitida",
+ a:["pela picada de mosquitos que se reproduzem na água parada.",
+    "por bactérias presentes na urina de roedores, que penetram por ferimentos ou mucosas.",
+    "por vírus liberados pela decomposição de folhas na água.",
+    "por vermes que atravessam a pele íntegra dos pés durante a caminhada.",
+    "pelo consumo de peixes contaminados capturados nas áreas alagadas."],
+ c:1, x:"A leptospirose é causada por bactérias do gênero <em>Leptospira</em>, eliminadas na urina de ratos; o contato com água contaminada permite a entrada pela pele ferida ou pelas mucosas."},
+{id:"A-B4",d:"biologia",e:"agua",n:1,h:"Tratamento de água",
+ q:"No tratamento da água para abastecimento público, a etapa responsável por eliminar micro-organismos causadores de doenças é a",
+ a:["floculação.","decantação.","filtração.","cloração.","fluoretação."],
+ c:3, x:"A cloração (desinfecção) destrói bactérias e vírus. Floculação, decantação e filtração removem partículas; a fluoretação previne cáries."},
+{id:"A-B5",d:"biologia",e:"agua",n:2,h:"Cadeias alimentares",
+ q:"Em uma cadeia alimentar de ambiente marinho, o fitoplâncton ocupa a posição de",
+ a:["consumidor primário, por se alimentar de bactérias.",
+    "produtor, por realizar fotossíntese e sustentar os demais níveis.",
+    "decompositor, por reciclar a matéria orgânica morta.",
+    "consumidor secundário, por se alimentar do zooplâncton.",
+    "predador de topo, por não possuir consumidores naturais."],
+ c:1, x:"O fitoplâncton é formado por organismos fotossintetizantes: produz matéria orgânica a partir da luz e é a base das cadeias alimentares aquáticas."},
+{id:"A-B6",d:"biologia",e:"agua",n:3,h:"Bioacumulação",
+ q:"O mercúrio usado no garimpo contamina rios amazônicos. Estudos mostram que as maiores concentrações do metal são encontradas em peixes carnívoros de grande porte. Isso ocorre porque o mercúrio",
+ a:["é produzido pelo próprio organismo desses peixes como forma de defesa.",
+    "acumula-se ao longo da cadeia alimentar, concentrando-se nos níveis tróficos superiores.",
+    "dissolve-se apenas em águas profundas, onde vivem os peixes maiores.",
+    "é eliminado rapidamente pelos peixes herbívoros e por isso não os afeta.",
+    "reage com a água e forma um composto que só atinge animais de sangue quente."],
+ c:1, x:"O mercúrio não é excretado com facilidade: cada predador acumula o que estava nas presas, e a concentração aumenta a cada nível trófico — fenômeno chamado magnificação trófica."},
+{id:"A-B7",d:"biologia",e:"agua",n:2,h:"Ecossistemas costeiros",
+ q:"Os manguezais abrigam raízes que se projetam para fora do solo, chamadas pneumatóforos. Essa adaptação está relacionada",
+ a:["à captação de luz solar em ambientes sombreados.",
+    "à realização de trocas gasosas em solo alagado e pobre em oxigênio.",
+    "à absorção direta de água doce da chuva.",
+    "à fixação da planta em solos rochosos e compactados.",
+    "à eliminação do excesso de gás carbônico produzido pela fotossíntese."],
+ c:1, x:"O solo do mangue é lodoso e encharcado, com pouquíssimo oxigênio. Os pneumatóforos emergem e permitem a respiração das raízes."},
+{id:"A-B8",d:"biologia",e:"agua",n:2,h:"Conservação",
+ q:"A retirada da mata ciliar às margens de um rio provoca, principalmente,",
+ a:["aumento da vazão do rio e redução das enchentes a jusante.",
+    "erosão das margens e assoreamento do leito, com perda de profundidade.",
+    "aumento da biodiversidade aquática pela maior entrada de luz.",
+    "elevação do nível do lençol freático e alagamento das áreas vizinhas.",
+    "resfriamento da água, favorecendo espécies de clima temperado."],
+ c:1, x:"Sem a vegetação que segura o solo, a chuva carrega sedimentos para dentro do rio: as margens desmoronam e o leito vai sendo assoreado."},
+{id:"A-Q1",d:"quimica",e:"agua",n:1,h:"Substâncias e fórmulas",
+ q:"A fórmula H₂O indica que cada molécula de água é formada por",
+ a:["duas moléculas de hidrogênio e uma molécula de oxigênio.",
+    "dois átomos de hidrogênio unidos a um átomo de oxigênio.",
+    "uma mistura homogênea dos gases hidrogênio e oxigênio.",
+    "dois elementos hidrogênio e dois elementos oxigênio.",
+    "um átomo de hidrogênio unido a dois átomos de oxigênio."],
+ c:1, x:"O índice 2 indica a quantidade de átomos de hidrogênio; o oxigênio, sem índice, aparece uma vez. A água é uma substância composta, não uma mistura."},
+{id:"A-Q2",d:"quimica",e:"agua",n:1,h:"Mudanças de estado",
+ q:"De manhã cedo, as folhas das plantas aparecem cobertas de gotículas de água, mesmo sem ter chovido. Esse fenômeno é explicado pela",
+ a:["sublimação do vapor presente no solo.",
+    "fusão do gelo formado durante a madrugada.",
+    "condensação do vapor de água do ar sobre a superfície fria das folhas.",
+    "evaporação da água contida no interior das folhas.",
+    "solidificação da umidade em contato com o ar quente."],
+ c:2, x:"À noite as superfícies perdem calor; o vapor de água do ar, ao encostar nelas, passa ao estado líquido. Essa passagem de gasoso para líquido é a condensação."},
+{id:"A-Q3",d:"quimica",e:"agua",n:2,h:"Poluição atmosférica",
+ q:"A chuva ácida em regiões industriais está associada principalmente à emissão de",
+ a:["gás oxigênio e gás nitrogênio.",
+    "óxidos de enxofre e óxidos de nitrogênio.",
+    "gás hélio e vapor de água.",
+    "gás metano e gás hidrogênio.",
+    "ozônio e gás nobre argônio."],
+ c:1, x:"SO₂ e NOₓ, liberados na queima de combustíveis fósseis, reagem com a umidade do ar formando ácidos sulfúrico e nítrico, que retornam com a chuva."},
+{id:"A-Q4",d:"quimica",e:"agua",t:"tA4",n:2,h:"Separação de misturas",
+ q:"Além da osmose reversa, outro processo capaz de separar o sal dissolvido na água salgada, obtendo água pura, é a",
+ a:["filtração.","decantação.","destilação.","catação.","peneiração."],
+ c:2, x:"Na destilação a água é vaporizada e depois condensada, deixando os sais para trás. Filtração e decantação só separam o que não está dissolvido."},
+{id:"A-F1",d:"fisica",e:"agua",n:1,h:"Energia e ciclo da água",
+ q:"No ciclo da água, o papel principal do Sol é",
+ a:["resfriar as nuvens, provocando a precipitação.",
+    "fornecer a energia que provoca a evaporação da água dos oceanos, rios e solos.",
+    "atrair a água para as camadas altas da atmosfera por força gravitacional.",
+    "decompor a molécula de água em hidrogênio e oxigênio.",
+    "aumentar a densidade da água líquida, fazendo-a subir."],
+ c:1, x:"A radiação solar fornece a energia necessária para a mudança do estado líquido para o gasoso, que é o passo inicial do ciclo."},
+{id:"A-F2",d:"fisica",e:"agua",t:"tA5",n:3,h:"Densidade e empuxo",
+ q:"Um copo cheio até a borda com água e cubos de gelo não transborda quando o gelo derrete. Isso acontece porque o gelo",
+ a:["é mais denso que a água líquida e afunda antes de derreter.",
+    "perde massa ao derreter, ocupando menos espaço no copo.",
+    "sendo menos denso, flutua deslocando um volume de água igual ao que produzirá ao derreter.",
+    "evapora completamente antes de se transformar em água líquida.",
+    "absorve calor da água, fazendo-a contrair e abrir espaço no copo."],
+ c:2, x:"O gelo flutua porque é menos denso; a parte submersa desloca exatamente o volume de água correspondente à sua massa. É por isso que o derretimento do gelo marinho não eleva o nível do mar — ao contrário do gelo continental."},
+{id:"A-F3",d:"fisica",e:"agua",n:2,h:"Pressão em líquidos",
+ q:"Em prédios sem bomba, a água chega com mais força às torneiras dos andares mais baixos. Isso ocorre porque a pressão exercida por uma coluna de líquido",
+ a:["diminui à medida que aumenta a profundidade.",
+    "aumenta com a altura da coluna de água acima do ponto considerado.",
+    "depende apenas do formato do reservatório.",
+    "é a mesma em todos os pontos, independentemente da altura.",
+    "aumenta quando a temperatura da água diminui."],
+ c:1, x:"A pressão hidrostática é dada por p = d·g·h: quanto maior a altura da coluna de água acima da torneira, maior a pressão."},
+{id:"A-G1",d:"geografia",e:"agua",t:"tA1",n:2,h:"Domínios naturais do Brasil",
+ q:"A concentração da maior parte da água doce brasileira na região Norte é explicada, sobretudo,",
+ a:["pelo grande número de represas construídas na região nas últimas décadas.",
+    "pela presença da bacia Amazônica e por um clima equatorial com chuvas abundantes o ano todo.",
+    "pelo derretimento de geleiras andinas que abastecem exclusivamente essa região.",
+    "pela baixa temperatura média, que reduz a evaporação a quase zero.",
+    "pelo solo arenoso, que impede a infiltração e mantém a água na superfície."],
+ c:1, x:"A bacia Amazônica é a maior do mundo em volume de água e está sob clima equatorial, quente e úmido, com elevada pluviosidade durante todo o ano."},
+{id:"A-G2",d:"geografia",e:"agua",n:2,h:"Recursos hídricos",
+ q:"O Sistema Aquífero Guarani é um dos maiores reservatórios subterrâneos de água doce do mundo. Ele se estende pelo território de",
+ a:["Brasil, Bolívia, Peru e Colômbia.",
+    "Brasil, Argentina, Paraguai e Uruguai.",
+    "Brasil, Venezuela, Guiana e Suriname.",
+    "Brasil, Chile, Argentina e Uruguai.",
+    "Brasil apenas, nos estados do Sul e Sudeste."],
+ c:1, x:"O Aquífero Guarani ocupa parte do Brasil, da Argentina, do Paraguai e do Uruguai, com a maior porção em território brasileiro."},
+{id:"A-G3",d:"geografia",e:"agua",n:2,h:"Orientação e localização",
+ q:"Uma equipe de pesquisa parte de Manaus (AM) rumo a Recife (PE) para comparar regimes de chuva. Considerando a posição desses municípios no território brasileiro, o deslocamento ocorre no sentido",
+ a:["noroeste.","nordeste.","sudoeste.","sudeste.","oeste."],
+ c:3, x:"Recife está a leste e ao sul de Manaus. O deslocamento combina os dois sentidos: sudeste."},
+{id:"A-H1",d:"historia",e:"agua",n:2,h:"Revolução Industrial",
+ q:"No século XIX, cidades industriais europeias como Londres e Manchester sofreram epidemias de cólera. Esse quadro está diretamente relacionado",
+ a:["ao crescimento urbano acelerado sem infraestrutura de saneamento e abastecimento de água.",
+    "à ausência de população nas cidades, que deixou os sistemas de água sem manutenção.",
+    "ao abandono das fábricas e ao retorno maciço dos trabalhadores ao campo.",
+    "à proibição do uso de carvão, que impedia a fervura da água.",
+    "ao excesso de investimento público em habitação operária de qualidade."],
+ c:0, x:"A industrialização atraiu multidões para as cidades em ritmo muito superior ao da criação de redes de água e esgoto, favorecendo doenças transmitidas pela água."},
+{id:"A-H2",d:"historia",e:"agua",n:2,h:"Antiguidade",
+ q:"O Egito Antigo é frequentemente descrito como “uma dádiva do Nilo” porque",
+ a:["o rio servia apenas como via de comunicação com outros impérios.",
+    "as cheias periódicas depositavam sedimentos férteis, sustentando a agricultura e a organização do Estado.",
+    "o rio dividia o território, impedindo a formação de um poder central.",
+    "as águas do Nilo eram usadas exclusivamente em rituais religiosos.",
+    "a ausência de cheias garantia estabilidade e previsibilidade às colheitas."],
+ c:1, x:"As inundações anuais renovavam a fertilidade das margens. Prever e administrar esse ciclo exigia organização coletiva, o que reforçou o poder do Estado faraônico."},
+{id:"A-H3",d:"historia",e:"agua",n:3,h:"Brasil República",
+ q:"No início do século XX, a reforma urbana do Rio de Janeiro conduzida por Pereira Passos, somada à campanha de vacinação obrigatória, resultou na Revolta da Vacina (1904). Esse episódio evidencia",
+ a:["a adesão espontânea da população às medidas sanitárias do governo.",
+    "a modernização da cidade conduzida de forma autoritária, sem diálogo com a população pobre removida dos cortiços.",
+    "o fim das epidemias na capital federal já nos primeiros meses da reforma.",
+    "a oposição das elites às obras de saneamento, consideradas caras demais.",
+    "a recusa dos médicos brasileiros em aceitar a vacinação como método científico."],
+ c:1, x:"As obras derrubaram cortiços e expulsaram moradores pobres do centro; a vacinação foi imposta sem esclarecimento. A revolta uniu insatisfação sanitária, social e urbana."},
+/* ============ EIXO B — TECNOLOGIA, TRABALHO E CIDADE ============ */
+{id:"B-P1",d:"portugues",e:"tecnologia",t:"tB1",n:2,h:"Ideia central",
+ q:"A tese defendida pelo autor do texto é a de que a tecnologia",
+ a:["elimina empregos de forma inevitável, como mostrou o caso dos caixas eletrônicos.",
+    "não produz nenhum efeito sobre o mercado de trabalho, ao contrário do que se teme.",
+    "transforma o conteúdo do trabalho, e os efeitos sobre o emprego dependem de escolhas humanas.",
+    "cria automaticamente mais empregos do que destrói, em qualquer setor.",
+    "só afeta ocupações que exigem baixa escolaridade e pouca qualificação."],
+ c:2, x:"O texto usa o exemplo dos caixas eletrônicos para mostrar que a máquina “mudou o que o trabalho é” e conclui que a distribuição dos ganhos depende de escolhas políticas e educacionais."},
+{id:"B-P2",d:"portugues",e:"tecnologia",t:"tB1",n:3,h:"Inferência",
+ q:"O exemplo do caixa eletrônico foi utilizado no texto com a finalidade de",
+ a:["comprovar que toda inovação tecnológica gera desemprego em massa.",
+    "questionar uma previsão intuitiva, mostrando que o resultado real foi mais complexo.",
+    "defender que os bancos deveriam ter evitado a automação de seus serviços.",
+    "demonstrar que a inteligência artificial não tem relação com o trabalho bancário.",
+    "criticar os analistas que estudam o impacto das novas tecnologias."],
+ c:1, x:"O parágrafo abre com a previsão (“previa-se o fim do emprego de caixa”) e mostra que o desfecho contrariou a expectativa, servindo de contraponto ao alarmismo."},
+{id:"B-P3",d:"portugues",e:"tecnologia",t:"tB3",n:2,h:"Narrador e ponto de vista",
+ q:"O texto é narrado",
+ a:["em terceira pessoa, por um observador externo que desconhece os sentimentos da personagem.",
+    "em primeira pessoa, pela própria personagem que vivencia e interpreta os fatos.",
+    "em terceira pessoa onisciente, alternando entre o pai e a filha.",
+    "sob a forma de diálogo, sem a presença de um narrador.",
+    "em segunda pessoa, dirigindo-se diretamente ao leitor."],
+ c:1, x:"As formas verbais e os pronomes em primeira pessoa (“me deu”, “fiz”, “descobri”, “fiquei”) indicam narradora-personagem."},
+{id:"B-P4",d:"portugues",e:"tecnologia",t:"tB3",n:3,h:"Linguagem figurada",
+ q:"Na frase final, “sentir falta de silêncio também é uma forma de fome”, a personagem",
+ a:["compara literalmente a falta de comida à falta de sono.",
+    "emprega sentido figurado para expressar uma necessidade profunda e não atendida.",
+    "afirma que a conexão constante causa desnutrição comprovada.",
+    "conclui que o silêncio é desagradável e deve ser evitado.",
+    "critica o pai por não lhe ter dado alimento suficiente."],
+ c:1, x:"Trata-se de uma metáfora: “fome” é usada em sentido conotativo, como carência essencial — no caso, de silêncio e de solidão."},
+{id:"B-P5",d:"portugues",e:"tecnologia",t:"tB5",n:2,h:"Funções da linguagem",
+ q:"O uso de formas verbais como “não jogue”, “leve” e “recicle” revela que o texto tem como objetivo principal",
+ a:["descrever tecnicamente a composição dos aparelhos celulares.",
+    "narrar a trajetória de um aparelho desde a fábrica até o descarte.",
+    "convencer o leitor a adotar um comportamento, dirigindo-se diretamente a ele.",
+    "expressar os sentimentos do autor em relação à tecnologia.",
+    "explicar as regras gramaticais do modo imperativo."],
+ c:2, x:"O imperativo e a interlocução direta caracterizam a função apelativa (conativa) da linguagem, típica de campanhas."},
+{id:"B-P6",d:"portugues",e:"tecnologia",t:"tB2",n:3,h:"Fato e opinião",
+ q:"No texto, constitui um dado factual, e não uma opinião do autor, a afirmação de que",
+ a:["ampliar avenidas raramente resolve congestionamentos por muito tempo.",
+    "um automóvel ocupa cerca de dez vezes mais espaço por passageiro do que um ônibus lotado.",
+    "o problema da mobilidade urbana é insolúvel nas metrópoles brasileiras.",
+    "quem mora na periferia deveria mudar-se para perto do trabalho.",
+    "o transporte coletivo é sempre superior ao transporte individual."],
+ c:1, x:"A comparação de ocupação de espaço é um dado mensurável. As demais alternativas ou são interpretações do autor ou nem aparecem no texto."},
+{id:"B-P7",d:"portugues",e:"tecnologia",n:1,h:"Conectivos",
+ q:"“O aparelho contém metais pesados; portanto, não deve ser descartado no lixo comum.”<br>O conectivo destacado introduz uma ideia de",
+ a:["oposição.","conclusão.","condição.","finalidade.","alternância."],
+ c:1, x:"“Portanto” é uma conjunção conclusiva: apresenta a consequência lógica do que foi afirmado antes."},
+{id:"B-P8",d:"portugues",e:"tecnologia",n:2,h:"Norma-padrão",
+ q:"Assinale a alternativa que está de acordo com a norma-padrão da língua portuguesa.",
+ a:["Fazem dois anos que a empresa automatizou o atendimento.",
+    "Faz dois anos que a empresa automatizou o atendimento.",
+    "Fazem dois anos, que a empresa automatizaram o atendimento.",
+    "Fizeram dois anos que a empresa automatizou o atendimento.",
+    "Fazem-se dois anos que a empresa automatizaram o atendimento."],
+ c:1, x:"O verbo “fazer” indicando tempo decorrido é impessoal: fica sempre na 3ª pessoa do singular, sem sujeito."},
+{id:"B-P9",d:"portugues",e:"tecnologia",n:3,h:"Ambiguidade",
+ q:"Leia a manchete: “Motorista atropela ciclista dirigindo sem habilitação”.<br>A frase apresenta um problema de",
+ a:["concordância verbal, pois o verbo não concorda com o sujeito.",
+    "ambiguidade, pois não fica claro quem estava sem habilitação.",
+    "regência nominal, pois falta uma preposição obrigatória.",
+    "ortografia, pois há uma palavra grafada incorretamente.",
+    "pontuação, pois falta uma vírgula entre sujeito e predicado."],
+ c:1, x:"O gerúndio “dirigindo” pode se referir tanto ao motorista quanto ao ciclista. A ambiguidade se resolve reorganizando a frase."},
+{id:"B-M1",d:"matematica",e:"tecnologia",n:1,h:"Porcentagem",
+ q:"Um fone de ouvido custa R$ 250,00 e está com 12% de desconto à vista. O valor a ser pago é",
+ a:["R$ 212,00.","R$ 220,00.","R$ 225,00.","R$ 230,00.","R$ 238,00."],
+ c:1, x:"O desconto é 0,12 × 250 = R$ 30,00. Logo, 250 − 30 = R$ 220,00 (ou, diretamente, 250 × 0,88)."},
+{id:"B-M2",d:"matematica",e:"tecnologia",t:"tB2",n:2,h:"Velocidade média",
+ q:"Um ônibus percorre 40 km entre o terminal e o centro em 50 minutos. A velocidade média nesse trajeto é de",
+ a:["48 km/h.","50 km/h.","60 km/h.","80 km/h.","120 km/h."],
+ c:0, x:"50 min = 50/60 h. Assim, v = 40 ÷ (50/60) = 40 × 60/50 = 48 km/h."},
+{id:"B-M3",d:"matematica",e:"tecnologia",t:"tB4",n:2,h:"Porcentagem em contexto",
+ q:"Suponha que, em determinado ano, a geração elétrica de um país tenha sido de 700 TWh, dos quais 88% vieram de fontes renováveis. A geração renovável, nesse ano, foi de",
+ a:["560 TWh.","588 TWh.","616 TWh.","630 TWh.","644 TWh."],
+ c:2, x:"700 × 0,88 = 616 TWh."},
+{id:"B-M4",d:"matematica",e:"tecnologia",n:3,h:"Sequências e potências",
+ q:"A capacidade de armazenamento de um cartão de memória dobra a cada nova geração. Se a primeira geração tinha 2 GB, a sétima geração terá",
+ a:["32 GB.","64 GB.","96 GB.","128 GB.","256 GB."],
+ c:3, x:"A sequência é 2, 4, 8, 16, 32, 64, 128. O sétimo termo é 2 × 2⁶ = 128 GB."},
+{id:"B-M5",d:"matematica",e:"tecnologia",n:2,h:"Equação do 1º grau",
+ q:"Um plano de internet móvel custa R$ 30,00 fixos por mês mais R$ 4,00 por cada gigabyte excedente. Em um mês em que a fatura foi de R$ 62,00, o número de gigabytes excedentes consumidos foi",
+ a:["8.","10.","15.","16.","23."],
+ c:0, x:"30 + 4x = 62 → 4x = 32 → x = 8 gigabytes."},
+{id:"B-B1",d:"biologia",e:"tecnologia",n:2,h:"Fisiologia do sono",
+ q:"Especialistas recomendam evitar telas antes de dormir. A justificativa fisiológica é que a exposição à luz à noite",
+ a:["aumenta a produção de melatonina, provocando sonolência excessiva durante o dia.",
+    "reduz a produção de melatonina, hormônio associado ao início do sono.",
+    "eleva a temperatura corporal a níveis perigosos para o cérebro.",
+    "impede a produção de glóbulos vermelhos durante a madrugada.",
+    "provoca contração permanente da pupila, causando cegueira noturna."],
+ c:1, x:"A luz — especialmente a de comprimento de onda curto — inibe a secreção de melatonina pela glândula pineal, atrasando o início do sono."},
+{id:"B-B2",d:"biologia",e:"tecnologia",n:2,h:"Sistema nervoso",
+ q:"As células responsáveis por conduzir impulsos nervosos e estabelecer conexões entre si nas sinapses são os",
+ a:["neurônios.","eritrócitos.","osteócitos.","leucócitos.","miócitos."],
+ c:0, x:"Os neurônios são as células do tecido nervoso especializadas em receber, conduzir e transmitir impulsos. As sinapses são as regiões de comunicação entre eles."},
+{id:"B-B3",d:"biologia",e:"tecnologia",n:2,h:"Órgãos dos sentidos",
+ q:"O uso prolongado de fones de ouvido em volume elevado pode causar perda auditiva irreversível porque danifica",
+ a:["o tímpano, que se rompe e não pode ser reconstituído.",
+    "as células ciliadas do ouvido interno, que não se regeneram nos seres humanos.",
+    "os ossículos do ouvido médio, que se soldam permanentemente.",
+    "o nervo óptico, responsável também pelo equilíbrio corporal.",
+    "o pavilhão auditivo, que perde a capacidade de captar sons."],
+ c:1, x:"As células ciliadas da cóclea convertem vibrações em impulsos nervosos. Quando destruídas por som intenso, não se regeneram — daí o caráter definitivo da perda."},
+{id:"B-B4",d:"biologia",e:"tecnologia",n:3,h:"Visão",
+ q:"Na miopia, a pessoa enxerga bem de perto e mal de longe. Isso acontece porque a imagem se forma",
+ a:["atrás da retina, sendo corrigida com lentes convergentes.",
+    "antes da retina, sendo corrigida com lentes divergentes.",
+    "exatamente sobre a retina, não havendo necessidade de correção.",
+    "sobre o nervo óptico, o que exige cirurgia obrigatória.",
+    "na córnea, o que é corrigido apenas com colírios."],
+ c:1, x:"No olho míope o globo ocular é relativamente longo e a imagem de objetos distantes se forma antes da retina. A lente divergente “afasta” a imagem, jogando-a sobre a retina."},
+{id:"B-B5",d:"biologia",e:"tecnologia",n:1,h:"Sistema locomotor",
+ q:"Manter a cabeça inclinada para a frente por longos períodos ao usar o celular sobrecarrega principalmente a região",
+ a:["lombar da coluna vertebral.","cervical da coluna vertebral.","do fêmur.","da caixa torácica.","da pelve."],
+ c:1, x:"A porção cervical sustenta a cabeça. Quanto maior a inclinação, maior o esforço exigido dos músculos e das vértebras dessa região."},
+{id:"B-B6",d:"biologia",e:"tecnologia",n:2,h:"Imunologia",
+ q:"As vacinas protegem o organismo porque",
+ a:["fornecem anticorpos prontos, que permanecem no sangue por toda a vida.",
+    "estimulam o sistema imunológico a produzir anticorpos e células de memória contra um agente específico.",
+    "eliminam diretamente os micro-organismos já instalados no corpo do doente.",
+    "impedem que qualquer micro-organismo entre no organismo vacinado.",
+    "substituem os leucócitos por células artificiais mais resistentes."],
+ c:1, x:"A vacina apresenta ao organismo antígenos do agente infeccioso; o sistema imune responde produzindo anticorpos e células de memória, que garantem resposta rápida em um contato futuro."},
+{id:"B-B7",d:"biologia",e:"tecnologia",n:3,h:"Biotecnologia",
+ q:"Um organismo geneticamente modificado (transgênico) é aquele que",
+ a:["foi obtido pelo cruzamento entre indivíduos da mesma espécie ao longo de gerações.",
+    "recebeu, por técnicas de laboratório, um gene proveniente de outro organismo.",
+    "sofreu mutação espontânea causada por radiação natural.",
+    "teve todo o seu DNA substituído por material sintético.",
+    "perdeu a capacidade de se reproduzir por não possuir cromossomos."],
+ c:1, x:"Transgenia é a introdução de um gene externo, frequentemente de outra espécie, no genoma do organismo, conferindo-lhe uma característica nova."},
+{id:"B-B8",d:"biologia",e:"tecnologia",n:2,h:"Sistema cardiovascular",
+ q:"Durante uma atividade física intensa, a frequência cardíaca aumenta. Esse ajuste ocorre para",
+ a:["reduzir a quantidade de oxigênio que chega aos músculos, poupando energia.",
+    "aumentar o fornecimento de oxigênio e nutrientes aos músculos em atividade.",
+    "diminuir a temperatura corporal por meio da redução do fluxo sanguíneo.",
+    "interromper a produção de gás carbônico nas células musculares.",
+    "transferir sangue dos músculos para o sistema digestório."],
+ c:1, x:"Músculos em atividade consomem mais oxigênio e produzem mais gás carbônico. O coração acelera para intensificar o transporte sanguíneo e atender a essa demanda."},
+{id:"B-Q1",d:"quimica",e:"tecnologia",t:"tB5",n:2,h:"Metais e ambiente",
+ q:"Os metais citados na campanha representam risco ambiental porque",
+ a:["evaporam rapidamente, causando poluição apenas do ar.",
+    "não se decompõem e se acumulam nos organismos ao longo da cadeia alimentar.",
+    "reagem com a água formando gases inofensivos.",
+    "são radioativos e emitem radiação por poucas horas.",
+    "se dissolvem completamente no solo, tornando-se inertes."],
+ c:1, x:"Chumbo, cádmio e mercúrio são elementos químicos: não se degradam. Eles permanecem no ambiente e se concentram nos seres vivos, num processo de bioacumulação."},
+{id:"B-Q2",d:"quimica",e:"tecnologia",n:2,h:"Transformações de energia",
+ q:"Em uma pilha comum, ocorre principalmente a transformação de energia",
+ a:["elétrica em química.","química em elétrica.","térmica em mecânica.","luminosa em química.","mecânica em elétrica."],
+ c:1, x:"Reações de oxirredução no interior da pilha liberam energia que é aproveitada na forma de corrente elétrica."},
+{id:"B-Q3",d:"quimica",e:"tecnologia",n:2,h:"Substâncias e misturas",
+ q:"O aço, muito usado nas estruturas de equipamentos eletrônicos, é uma liga formada essencialmente por ferro e carbono. Quimicamente, o aço é classificado como",
+ a:["uma substância simples.","uma substância composta.","uma mistura.","um elemento químico.","um átomo isolado."],
+ c:2, x:"Ligas metálicas são misturas: os componentes mantêm sua identidade química e podem existir em proporções variáveis."},
+{id:"B-Q4",d:"quimica",e:"tecnologia",n:2,h:"Transformações físicas e químicas",
+ q:"Na reciclagem, latas de alumínio são fundidas e moldadas em novas peças. Essa fusão é uma transformação",
+ a:["química, pois altera a composição do alumínio.",
+    "física, pois há apenas mudança de estado, sem formação de nova substância.",
+    "nuclear, pois altera o número de prótons do alumínio.",
+    "biológica, pois depende da ação de micro-organismos.",
+    "química, pois há liberação de gás carbônico."],
+ c:1, x:"Ao fundir, o alumínio muda de estado sólido para líquido, mas continua sendo alumínio. Não há formação de substância nova."},
+{id:"B-F1",d:"fisica",e:"tecnologia",n:3,h:"Energia elétrica e consumo",
+ q:"Um chuveiro de 5 500 W é usado 30 minutos por dia. O consumo mensal (30 dias) desse aparelho é de",
+ a:["41,25 kWh.","82,5 kWh.","165 kWh.","825 kWh.","8 250 kWh."],
+ c:1, x:"5 500 W = 5,5 kW. Consumo = 5,5 kW × 0,5 h × 30 dias = 82,5 kWh."},
+{id:"B-F2",d:"fisica",e:"tecnologia",n:2,h:"Circuitos elétricos",
+ q:"Em uma residência, as tomadas e lâmpadas são ligadas em paralelo. A principal razão para isso é que, nessa associação,",
+ a:["todos os aparelhos recebem a mesma tensão e funcionam de forma independente.",
+    "a corrente elétrica é a mesma em todos os aparelhos, economizando energia.",
+    "o desligamento de um aparelho interrompe o funcionamento dos demais.",
+    "a resistência total do circuito aumenta a cada aparelho ligado.",
+    "a tensão se divide entre os aparelhos, reduzindo o risco de choque."],
+ c:0, x:"No paralelo, cada aparelho fica submetido à tensão da rede e pode ser ligado ou desligado sem afetar os outros — o que não aconteceria em série."},
+{id:"B-F3",d:"fisica",e:"tecnologia",n:2,h:"Ondas",
+ q:"As ondas usadas na comunicação por celular e por Wi-Fi diferem das ondas sonoras porque",
+ a:["são mecânicas e precisam de um meio material para se propagar.",
+    "são eletromagnéticas e podem se propagar no vácuo.",
+    "possuem sempre a mesma frequência das ondas sonoras.",
+    "se propagam mais lentamente que o som no ar.",
+    "só existem dentro de cabos metálicos."],
+ c:1, x:"O som é onda mecânica e exige meio material. Ondas de rádio, micro-ondas e luz são eletromagnéticas e se propagam inclusive no vácuo."},
+{id:"B-G1",d:"geografia",e:"tecnologia",t:"tB2",n:2,h:"Urbanização brasileira",
+ q:"O fato de moradores de periferias gastarem mais tempo em deslocamentos está relacionado a um processo característico da urbanização brasileira, marcado por",
+ a:["distribuição equilibrada de empregos e moradia por todo o tecido urbano.",
+    "concentração de postos de trabalho em áreas centrais e da população de menor renda nas bordas da cidade.",
+    "redução contínua da população urbana desde a década de 1980.",
+    "predominância da população rural sobre a urbana no país.",
+    "planejamento urbano que priorizou o transporte coletivo desde o início do século XX."],
+ c:1, x:"A periferização empurrou a população de menor renda para áreas distantes, enquanto empregos e serviços permaneceram concentrados — daí os longos deslocamentos pendulares."},
+{id:"B-G2",d:"geografia",e:"tecnologia",t:"tB4",n:2,h:"Matriz energética",
+ q:"Sobre a geração de energia elétrica no Brasil, o texto permite concluir que",
+ a:["a matriz é predominantemente térmica, baseada em carvão mineral.",
+    "as hidrelétricas ainda predominam, e a expansão recente veio principalmente das fontes eólica e solar.",
+    "a energia nuclear responde pela maior parte do fornecimento nacional.",
+    "as usinas eólicas concentram-se na região Norte, próximas à Amazônia.",
+    "as termelétricas operam continuamente, independentemente do nível dos reservatórios."],
+ c:1, x:"O texto afirma que as hidrelétricas respondem pela maior parte da geração e que a expansão recente veio sobretudo de eólica e solar, concentradas no Nordeste e no interior de Minas."},
+{id:"B-G3",d:"geografia",e:"tecnologia",n:3,h:"Fusos horários",
+ q:"Uma equipe em São Paulo (UTC−3) marca uma reunião on-line para as 14h com colegas em Lisboa. Considerando que Lisboa esteja em UTC+1, o horário local em Portugal será",
+ a:["10h.","11h.","17h.","18h.","19h."],
+ c:3, x:"A diferença entre UTC−3 e UTC+1 é de 4 horas, com Lisboa adiantada. Assim, 14h + 4h = 18h."},
+{id:"B-H1",d:"historia",e:"tecnologia",n:2,h:"Revolução Industrial",
+ q:"A Primeira Revolução Industrial, iniciada na Inglaterra no século XVIII, teve como marca tecnológica central",
+ a:["o motor a combustão interna e o petróleo.",
+    "a máquina a vapor movida a carvão, aplicada às fábricas e aos transportes.",
+    "a eletricidade e a linha de montagem.",
+    "o computador e a automação de processos.",
+    "a energia nuclear aplicada à produção industrial."],
+ c:1, x:"A máquina a vapor, alimentada por carvão, foi a tecnologia que definiu a primeira fase da industrialização — nas fábricas têxteis, nas ferrovias e na navegação."},
+{id:"B-H2",d:"historia",e:"tecnologia",t:"tB1",n:3,h:"Revolução técnico-científica",
+ q:"O debate apresentado no texto se insere em um período que os historiadores costumam chamar de Terceira Revolução Industrial, ou revolução técnico-científico-informacional, caracterizada",
+ a:["pela substituição do trabalho artesanal pelo trabalho manufatureiro nas cidades europeias.",
+    "pelo desenvolvimento da microeletrônica, da informática e das telecomunicações, com forte integração entre ciência e produção.",
+    "pela expansão do trabalho escravizado nas plantações coloniais.",
+    "pelo predomínio da energia hidráulica movendo moinhos de água.",
+    "pela recusa dos Estados em investir em pesquisa científica."],
+ c:1, x:"A partir da segunda metade do século XX, a produção passa a depender diretamente do conhecimento científico e das tecnologias de informação — o contexto em que a IA se insere."},
+{id:"B-H3",d:"historia",e:"tecnologia",n:2,h:"Era Vargas",
+ q:"A Consolidação das Leis do Trabalho (CLT), de 1943, reuniu normas sobre jornada, férias e salário mínimo. Sua criação está associada",
+ a:["ao governo de Getúlio Vargas, que ampliou direitos trabalhistas ao mesmo tempo em que controlava os sindicatos.",
+    "ao período colonial, quando se regulamentou o trabalho nos engenhos.",
+    "ao governo de Juscelino Kubitschek e ao Plano de Metas.",
+    "à Constituição de 1988, que criou pela primeira vez o salário mínimo.",
+    "ao regime militar iniciado em 1964, responsável pela criação dos sindicatos livres."],
+ c:0, x:"A CLT foi promulgada durante o Estado Novo. A legislação social caminhou junto com o atrelamento dos sindicatos ao Estado, marca da política trabalhista varguista."},
+/* ============ EIXO C — ALIMENTAÇÃO, SAÚDE E CORPO ============ */
+{id:"C-P1",d:"portugues",e:"saude",t:"tC1",n:2,h:"Ideia central",
+ q:"Segundo o texto, a principal mudança trazida pela rotulagem frontal é que ela",
+ a:["proibiu a venda de produtos com alto teor de açúcar, gordura saturada e sódio.",
+    "tornou visível, no momento da compra, uma informação que antes ficava no verso da embalagem.",
+    "substituiu integralmente a tabela nutricional, que deixou de ser obrigatória.",
+    "obrigou as indústrias a reformular todas as suas receitas antes de 2022.",
+    "provou que os alimentos industrializados fazem mal à saúde."],
+ c:1, x:"O texto é explícito: a regra “não proíbe nada nem afirma que o produto faz mal”; ela apenas antecipa e destaca uma informação que já existia na tabela nutricional."},
+{id:"C-P2",d:"portugues",e:"saude",t:"tC1",n:3,h:"Inferência",
+ q:"A afirmação de que “muitas indústrias preferiram reformular receitas a estampar a lupa” permite concluir que a medida",
+ a:["fracassou, já que as empresas encontraram formas de burlar a regra.",
+    "produziu efeito indireto sobre a composição dos produtos, além de informar o consumidor.",
+    "encareceu os alimentos, sem qualquer benefício para a população.",
+    "foi revogada pela Anvisa por pressão do setor industrial.",
+    "atingiu apenas produtos importados, poupando a indústria nacional."],
+ c:1, x:"Se reformular a receita evita o selo, a norma acaba mudando o próprio produto — um efeito que vai além de simplesmente informar quem compra."},
+{id:"C-P3",d:"portugues",e:"saude",t:"tC3",n:2,h:"Linguagem figurada",
+ q:"Na passagem “aprendi ali que temperar é uma forma de conversar”, o narrador",
+ a:["afirma que a avó falava sozinha enquanto cozinhava.",
+    "usa sentido figurado para dizer que cozinhar era uma forma de troca e convívio.",
+    "critica o excesso de conversa na cozinha, que atrapalhava a receita.",
+    "descreve literalmente uma técnica culinária ensinada pela avó.",
+    "explica que o tempero substituía as palavras porque a avó era silenciosa."],
+ c:1, x:"Trata-se de uma metáfora: o ato de temperar, provar e passar a colher é apresentado como diálogo entre avó e neto."},
+{id:"C-P4",d:"portugues",e:"saude",t:"tC3",n:3,h:"Construção do texto",
+ q:"O contraste construído no último parágrafo entre “balança, cronômetro” e “ela nunca mediu nada” serve para",
+ a:["defender que a precisão técnica melhora qualquer receita.",
+    "sugerir que o que faltava não era técnica, mas o contexto afetivo daquela cozinha.",
+    "demonstrar que a avó cozinhava mal por não usar instrumentos adequados.",
+    "explicar as etapas necessárias para cozinhar feijão corretamente.",
+    "indicar que o narrador desistiu de cozinhar após a morte da avó."],
+ c:1, x:"A frase final — “faço o mesmo feijão; não fica igual” — mostra que a diferença não está no método, e sim na experiência e na convivência associadas àquela cozinha."},
+{id:"C-P5",d:"portugues",e:"saude",t:"tC2",n:3,h:"Fato e opinião",
+ q:"Ao tratar da frase de que a agricultura familiar produziria 70% dos alimentos consumidos no país, o texto",
+ a:["confirma o dado, atribuindo-o ao Censo Agropecuário de 2017.",
+    "questiona o dado por não encontrar respaldo no Censo, sem negar a importância do setor.",
+    "afirma que a agricultura familiar é irrelevante para o abastecimento nacional.",
+    "sustenta que o Censo Agropecuário apresenta números inventados.",
+    "defende o fim das políticas públicas voltadas à agricultura familiar."],
+ c:1, x:"O texto separa a checagem do dado do juízo sobre a importância do setor — e afirma explicitamente que a correção “não diminui sua importância”."},
+{id:"C-P6",d:"portugues",e:"saude",n:2,h:"Ortografia e emprego de palavras",
+ q:"Assinale a alternativa em que as palavras estão empregadas corretamente.",
+ a:["Por que você não come frutas? Porque não gosto.",
+    "Porque você não come frutas? Por que não gosto.",
+    "Por quê você não come frutas? Porquê não gosto.",
+    "Porquê você não come frutas? Por que não gosto.",
+    "Por que você não come frutas? Por quê não gosto."],
+ c:0, x:"“Por que” separado abre a pergunta; “porque” junto introduz a resposta, com valor de causa."},
+{id:"C-P7",d:"portugues",e:"saude",n:2,h:"Figuras de linguagem",
+ q:"“A feira, aos sábados, era um formigueiro.”<br>A figura de linguagem presente nessa frase é a",
+ a:["comparação, pois há um termo comparativo explícito.",
+    "metáfora, pois há identificação entre dois elementos sem termo comparativo.",
+    "onomatopeia, pois reproduz um som do ambiente.",
+    "hipérbole, pois nega uma característica evidente.",
+    "eufemismo, pois suaviza uma ideia desagradável."],
+ c:1, x:"A feira é identificada diretamente com um formigueiro, sem “como” ou “tal qual”. Se houvesse o termo comparativo, seria comparação."},
+{id:"C-P8",d:"portugues",e:"saude",n:2,h:"Vocabulário em contexto",
+ q:"“A quantidade de sódio no produto reformulado passou a ser ínfima.”<br>No contexto, “ínfima” significa",
+ a:["excessiva.","muito pequena.","incalculável.","perigosa.","constante."],
+ c:1, x:"“Ínfimo” significa mínimo, muito pequeno — o contrário de máximo."},
+{id:"C-P9",d:"portugues",e:"saude",n:3,h:"Pontuação",
+ q:"Assinale a alternativa em que a vírgula foi empregada para isolar um aposto.",
+ a:["Comprei arroz, feijão, farinha e açúcar.",
+    "A mandioca, raiz cultivada há milênios na América, alimenta milhões de pessoas.",
+    "Se chover, a feira será cancelada.",
+    "Ela cozinha bem, mas não gosta de lavar louça.",
+    "Ontem, fomos ao mercado municipal."],
+ c:1, x:"“Raiz cultivada há milênios na América” explica o termo anterior (“a mandioca”): é um aposto explicativo, isolado por vírgulas."},
+{id:"C-M1",d:"matematica",e:"saude",n:1,h:"Proporcionalidade",
+ q:"O rótulo de uma granola informa que a porção de 30 g fornece 120 kcal. Um pacote individual de 75 g fornece",
+ a:["120 kcal.","150 kcal.","240 kcal.","270 kcal.","300 kcal."],
+ c:4, x:"Regra de três direta: 30 g → 120 kcal; 75 g → x. x = (75 × 120) ÷ 30 = 300 kcal."},
+{id:"C-M2",d:"matematica",e:"saude",n:2,h:"Regra de três",
+ q:"Uma receita de pão para 6 pessoas usa 750 g de farinha. Mantendo a proporção, a quantidade de farinha necessária para 10 pessoas é",
+ a:["1 000 g.","1 125 g.","1 250 g.","1 350 g.","1 500 g."],
+ c:2, x:"750 ÷ 6 = 125 g por pessoa. Para 10 pessoas: 125 × 10 = 1 250 g."},
+{id:"C-M3",d:"matematica",e:"saude",n:2,h:"Média e mediana",
+ q:"Uma pesquisa registrou o preço de uma mesma cesta de alimentos em cinco mercados: R$ 52, R$ 55, R$ 58, R$ 60 e R$ 70. O preço médio da cesta é",
+ a:["R$ 55,00.","R$ 57,00.","R$ 58,00.","R$ 58,50.","R$ 59,00."],
+ c:4, x:"A soma é 295. Dividindo por 5: 295 ÷ 5 = R$ 59,00. (A mediana, valor central, seria R$ 58,00 — cuidado para não confundir.)"},
+{id:"C-M4",d:"matematica",e:"saude",n:2,h:"Área",
+ q:"Uma horta escolar retangular mede 12 m por 8 m. Se ela for dividida em canteiros de 2 m² cada, o número de canteiros obtidos será",
+ a:["20.","24.","40.","48.","96."],
+ c:3, x:"A área total é 12 × 8 = 96 m². Dividindo por 2 m² por canteiro: 96 ÷ 2 = 48 canteiros."},
+{id:"C-M5",d:"matematica",e:"saude",n:3,h:"Raciocínio e porcentagem",
+ q:"Um pacote de feijão custa R$ 12,90 e está na promoção “leve 3, pague 2”. Quem levar 6 pacotes pagará",
+ a:["R$ 38,70.","R$ 51,60.","R$ 64,50.","R$ 77,40.","R$ 90,30."],
+ c:1, x:"Seis pacotes formam dois conjuntos de três; paga-se por 2 em cada conjunto, ou seja, 4 pacotes: 4 × 12,90 = R$ 51,60."},
+{id:"C-B1",d:"biologia",e:"saude",n:1,h:"Sistema digestório",
+ q:"A absorção da maior parte dos nutrientes ocorre no",
+ a:["estômago, graças ao suco gástrico.",
+    "intestino delgado, cuja parede possui vilosidades que aumentam a superfície de contato.",
+    "intestino grosso, responsável por digerir proteínas.",
+    "esôfago, por meio dos movimentos peristálticos.",
+    "fígado, que recebe o alimento diretamente da boca."],
+ c:1, x:"As vilosidades e microvilosidades do intestino delgado ampliam enormemente a área de absorção. O intestino grosso absorve sobretudo água e sais."},
+{id:"C-B2",d:"biologia",e:"saude",n:1,h:"Nutrientes",
+ q:"Relacione corretamente o nutriente à sua função principal no organismo.",
+ a:["Carboidratos: construção de tecidos; proteínas: fonte imediata de energia.",
+    "Carboidratos: fonte principal de energia; proteínas: construção e reparo de tecidos.",
+    "Lipídios: exclusivamente estruturais; vitaminas: fonte de energia.",
+    "Proteínas: reserva de energia a longo prazo; sais minerais: digestão do amido.",
+    "Vitaminas: construção de músculos; carboidratos: transporte de oxigênio."],
+ c:1, x:"Carboidratos são a fonte energética preferencial das células; proteínas fornecem aminoácidos para construir e reparar estruturas do corpo."},
+{id:"C-B3",d:"biologia",e:"saude",t:"tC5",n:2,h:"Micro-organismos",
+ q:"Segundo o texto, a consistência do iogurte se deve à",
+ a:["adição industrial de amido e gelatina antes da fermentação.",
+    "acidez produzida pelas bactérias, que faz as proteínas do leite se agruparem.",
+    "evaporação da água do leite durante o aquecimento.",
+    "ação de fungos que consomem a gordura do leite.",
+    "congelamento parcial da mistura durante o processo."],
+ c:1, x:"As bactérias convertem lactose em ácido láctico; a queda do pH provoca a coagulação das proteínas, dando corpo ao produto."},
+{id:"C-B4",d:"biologia",e:"saude",n:2,h:"Vitaminas",
+ q:"O escorbuto, doença que atingia tripulações em longas viagens marítimas, é causado pela carência de",
+ a:["vitamina A.","vitamina C.","vitamina D.","ferro.","cálcio."],
+ c:1, x:"A vitamina C (ácido ascórbico), presente em frutas cítricas e vegetais frescos, é necessária à síntese de colágeno. Sua falta causa o escorbuto."},
+{id:"C-B5",d:"biologia",e:"saude",n:2,h:"Fotossíntese",
+ q:"Toda a energia disponível em uma cadeia alimentar terrestre tem origem na fotossíntese, processo em que as plantas",
+ a:["consomem oxigênio e liberam gás carbônico para produzir proteínas.",
+    "utilizam a energia luminosa para produzir matéria orgânica a partir de gás carbônico e água.",
+    "retiram do solo a glicose já pronta por meio das raízes.",
+    "transformam nitrogênio atmosférico diretamente em açúcares.",
+    "absorvem calor do ambiente e o convertem em amido nas folhas."],
+ c:1, x:"Na fotossíntese, a clorofila capta energia luminosa que permite converter CO₂ e água em glicose, com liberação de oxigênio."},
+{id:"C-B6",d:"biologia",e:"saude",n:3,h:"Agrotóxicos e saúde",
+ q:"O uso intensivo de agrotóxicos preocupa profissionais de saúde principalmente porque esses compostos",
+ a:["são eliminados imediatamente do organismo, sem qualquer efeito.",
+    "podem persistir no ambiente e se acumular nos organismos ao longo do tempo.",
+    "atuam somente sobre a praga-alvo, sem atingir outras espécies.",
+    "se transformam em nutrientes assim que entram em contato com o solo.",
+    "aumentam a diversidade de insetos polinizadores nas lavouras."],
+ c:1, x:"Muitos agrotóxicos têm degradação lenta; contaminam solo e água, atingem organismos não-alvo (como abelhas) e podem se acumular ao longo das cadeias alimentares."},
+{id:"C-B7",d:"biologia",e:"saude",n:2,h:"Verminoses e saneamento",
+ q:"A ascaridíase, causada pela lombriga <em>Ascaris lumbricoides</em>, é transmitida",
+ a:["pela picada de um inseto vetor infectado.",
+    "pela ingestão de ovos do parasita presentes em água ou alimentos contaminados por fezes.",
+    "pela penetração ativa da larva através da pele dos pés.",
+    "pelo contato direto com a saliva de pessoas doentes.",
+    "pelo consumo de carne suína malcozida contendo cisticercos."],
+ c:1, x:"A ascaridíase tem transmissão fecal-oral. A prevenção depende de saneamento básico, água tratada e higiene dos alimentos."},
+{id:"C-B8",d:"biologia",e:"saude",n:3,h:"Sistema endócrino",
+ q:"A insulina é um hormônio que",
+ a:["é produzido pelo fígado e aumenta a glicose no sangue.",
+    "é produzido pelo pâncreas e favorece a entrada de glicose nas células, reduzindo a glicemia.",
+    "é produzido pelos rins e regula a pressão arterial.",
+    "é produzido pela tireoide e controla o crescimento ósseo.",
+    "atua exclusivamente durante a digestão das proteínas no estômago."],
+ c:1, x:"Produzida pelas células beta do pâncreas, a insulina permite que a glicose entre nas células, baixando sua concentração no sangue."},
+{id:"C-Q1",d:"quimica",e:"saude",n:3,h:"Conservação de alimentos",
+ q:"Salgar a carne é uma técnica antiga de conservação. Ela funciona porque o sal",
+ a:["mata as bactérias por meio de uma reação ácida imediata.",
+    "retira água do alimento e das células dos micro-organismos, dificultando sua multiplicação.",
+    "eleva a temperatura interna da carne, esterilizando-a.",
+    "adiciona oxigênio ao alimento, o que impede a decomposição.",
+    "torna o alimento radioativo em pequena escala, eliminando fungos."],
+ c:1, x:"O sal aumenta a concentração do meio externo; por osmose, a água sai das células, desidratando os micro-organismos e inibindo seu crescimento."},
+{id:"C-Q2",d:"quimica",e:"saude",t:"tC5",n:2,h:"Fermentação",
+ q:"O crescimento da massa do pão, descrito no texto, resulta da liberação de",
+ a:["vapor de água pela evaporação do leite.",
+    "gás carbônico produzido pelos fungos ao consumirem açúcares.",
+    "gás oxigênio liberado pela farinha durante a sova.",
+    "gás nitrogênio absorvido do ar pela massa.",
+    "gás hidrogênio resultante da reação do sal com a água."],
+ c:1, x:"Os fungos do gênero <em>Saccharomyces</em> realizam fermentação alcoólica, liberando CO₂; o gás fica retido na rede de glúten e expande a massa."},
+{id:"C-Q3",d:"quimica",e:"saude",n:2,h:"Substâncias químicas",
+ q:"O sal de cozinha é formado por sódio e cloro. Do ponto de vista químico, o cloreto de sódio (NaCl) é",
+ a:["uma substância simples, por conter apenas um tipo de átomo.",
+    "uma substância composta, por ser formado por dois elementos químicos diferentes.",
+    "uma mistura heterogênea de dois metais.",
+    "um elemento químico presente na tabela periódica.",
+    "uma mistura homogênea de sódio metálico e gás cloro."],
+ c:1, x:"Substância composta é aquela formada por mais de um elemento químico combinado em proporção fixa — o caso do NaCl."},
+{id:"C-Q4",d:"quimica",e:"saude",n:2,h:"Transformações químicas",
+ q:"Entre os processos abaixo, ocorre transformação química quando",
+ a:["a manteiga derrete na frigideira quente.",
+    "a clara do ovo endurece durante o cozimento.",
+    "a água ferve na panela e vira vapor.",
+    "o açúcar se dissolve no café.",
+    "o suco é congelado para virar picolé."],
+ c:1, x:"O endurecimento da clara resulta da desnaturação das proteínas: há alteração da estrutura e formação de um material com propriedades novas e irreversíveis."},
+{id:"C-F1",d:"fisica",e:"saude",n:2,h:"Transmissão de calor",
+ q:"Panelas costumam ter corpo metálico e cabo de plástico ou madeira. Essa escolha se explica porque os metais são",
+ a:["bons isolantes térmicos, e o plástico é bom condutor.",
+    "bons condutores de calor, e o plástico e a madeira são isolantes térmicos.",
+    "mais leves que o plástico, facilitando o manuseio.",
+    "capazes de produzir calor por conta própria ao serem aquecidos.",
+    "impermeáveis à radiação, ao contrário da madeira."],
+ c:1, x:"O metal conduz o calor rapidamente da chama para o alimento; plástico e madeira, isolantes, dificultam a condução até a mão de quem cozinha."},
+{id:"C-F2",d:"fisica",e:"saude",n:3,h:"Pressão e temperatura",
+ q:"Alimentos cozinham mais rápido na panela de pressão porque, no interior dela,",
+ a:["a pressão maior eleva a temperatura de ebulição da água acima de 100 °C.",
+    "a pressão menor faz a água ferver a uma temperatura mais baixa.",
+    "a água é substituída por vapor seco, que não molha o alimento.",
+    "o metal da panela transfere calor por radiação, e não por condução.",
+    "o alimento perde toda a água, o que acelera o aquecimento."],
+ c:0, x:"Com a válvula fechada, a pressão interna sobe e a água só entra em ebulição em temperatura superior a 100 °C — cozinhando mais rápido."},
+{id:"C-F3",d:"fisica",e:"saude",n:3,h:"Ondas e calor",
+ q:"O forno de micro-ondas aquece os alimentos porque as micro-ondas",
+ a:["aquecem primeiro as paredes metálicas, que transmitem calor por condução.",
+    "provocam agitação das moléculas de água presentes no alimento, elevando sua temperatura.",
+    "queimam o oxigênio do interior do forno, liberando calor.",
+    "são ondas mecânicas que fazem o recipiente vibrar até esquentar.",
+    "tornam o alimento radioativo por alguns minutos após o aquecimento."],
+ c:1, x:"As micro-ondas fazem as moléculas polares de água oscilarem rapidamente; esse movimento se traduz em aumento de temperatura no próprio interior do alimento."},
+{id:"C-G1",d:"geografia",e:"saude",t:"tC2",n:3,h:"Espaço agrário brasileiro",
+ q:"Com base nos dados do Censo Agropecuário citados no texto, é correto afirmar que a agricultura familiar",
+ a:["ocupa a maior parte da área rural do país e responde pela maior parte do valor da produção.",
+    "reúne a maioria dos estabelecimentos rurais, mas ocupa uma parcela bem menor da área total.",
+    "desapareceu do território brasileiro nas últimas décadas.",
+    "produz exclusivamente para exportação, sem abastecer o mercado interno.",
+    "concentra-se nas grandes propriedades mecanizadas do Centro-Oeste."],
+ c:1, x:"São 77% dos estabelecimentos ocupando apenas 23% da área: muitos produtores em pequenas propriedades, o oposto da concentração fundiária do agronegócio."},
+{id:"C-G2",d:"geografia",e:"saude",t:"tC4",n:2,h:"Insegurança alimentar",
+ q:"De acordo com o texto, a persistência da fome no Brasil se explica principalmente",
+ a:["pela incapacidade do país de produzir alimentos em quantidade suficiente.",
+    "pelas dificuldades de acesso, ligadas à renda, ao desemprego e à desigualdade.",
+    "pela escassez de terras agricultáveis no território nacional.",
+    "pelo excesso de exportação de alimentos, proibido por lei.",
+    "pela recusa da população em consumir alimentos frescos."],
+ c:1, x:"O texto afirma diretamente: “o nó não está na produção, mas no acesso”. A fome, nesse caso, é um problema de distribuição e de renda."},
+{id:"C-G3",d:"geografia",e:"saude",n:3,h:"Fronteira agrícola",
+ q:"A expansão da agricultura no Cerrado brasileiro a partir das décadas de 1970 e 1980 foi possibilitada, sobretudo,",
+ a:["pela fertilidade natural elevada do solo, que dispensou qualquer correção.",
+    "pela correção da acidez do solo com calcário, aliada à mecanização e a variedades adaptadas.",
+    "pelo clima frio e úmido, ideal para cereais de inverno.",
+    "pela ausência total de estação seca na região.",
+    "pela proibição do uso de fertilizantes, que preservou o solo."],
+ c:1, x:"Os solos do Cerrado são ácidos e pobres em nutrientes. A calagem, os fertilizantes, a mecanização e a pesquisa agropecuária transformaram a região na principal fronteira agrícola do país."},
+{id:"C-H1",d:"historia",e:"saude",n:2,h:"Pré-História",
+ q:"A chamada Revolução Neolítica, ocorrida há cerca de dez mil anos, é assim denominada porque marcou",
+ a:["o domínio do fogo pelos primeiros hominídeos.",
+    "o desenvolvimento da agricultura e da domesticação de animais, com a fixação de grupos humanos em aldeias.",
+    "o surgimento da escrita e das primeiras cidades industriais.",
+    "a migração dos primeiros seres humanos para a América.",
+    "o fim da agricultura e o retorno ao nomadismo caçador-coletor."],
+ c:1, x:"Produzir o próprio alimento permitiu estoques, sedentarização, crescimento populacional e, mais tarde, a divisão social do trabalho."},
+{id:"C-H2",d:"historia",e:"saude",n:2,h:"Brasil Colônia",
+ q:"A produção açucareira no Brasil colonial organizava-se em grandes propriedades monocultoras voltadas ao mercado externo e baseadas no trabalho escravizado. Esse sistema é conhecido como",
+ a:["plantation.","feudalismo.","corporação de ofício.","cooperativismo.","agricultura familiar."],
+ c:0, x:"Grande propriedade, monocultura, mão de obra escravizada e produção para exportação são as quatro características que definem a <em>plantation</em> colonial."},
+{id:"C-H3",d:"historia",e:"saude",n:3,h:"Expansão marítima",
+ q:"Após 1492, alimentos originários da América — como o milho, a batata, o tomate e a mandioca — foram levados para a Europa, a África e a Ásia, enquanto trigo, cana-de-açúcar e gado seguiram o caminho inverso. Esse processo de trocas é conhecido como",
+ a:["intercâmbio colombiano.","Revolução Verde.","Pacto Colonial.","Tratado de Tordesilhas.","Rota da Seda."],
+ c:0, x:"O intercâmbio colombiano descreve a circulação de plantas, animais, pessoas e também doenças entre os continentes após a chegada dos europeus à América."}
+];
+</script>
+<script>
+"use strict";
+
+const MATERIAS = {portugues:"Português", matematica:"Matemática", biologia:"Biologia",
+  quimica:"Química", fisica:"Física", geografia:"Geografia", historia:"História"};
+const AREA = {portugues:"Linguagens", matematica:"Matemática", biologia:"Ciências da Natureza",
+  quimica:"Ciências da Natureza", fisica:"Ciências da Natureza", geografia:"Ciências Humanas",
+  historia:"Ciências Humanas"};
+const COR = {portugues:"#0E7C86", matematica:"#B87510", biologia:"#146F50", quimica:"#7A4FA3",
+  fisica:"#20618F", geografia:"#A85A2A", historia:"#8C3B52"};
+const LETRAS = ["A","B","C","D","E"];
+
+const DISTRIB_COMPLETO = {portugues:14, matematica:7, biologia:9, quimica:6, fisica:5, geografia:5, historia:4};
+const DISTRIB_RAPIDO   = {portugues:6,  matematica:3, biologia:4, quimica:2, fisica:2, geografia:2, historia:1};
+
+/* ---------------- armazenamento tolerante a falhas ---------------- */
+const Guarda = (() => {
+  let memoria = {};
+  const temWindowStorage = typeof window !== "undefined" && window.storage && typeof window.storage.get === "function";
+  return {
+    async ler(chave){
+      if(temWindowStorage){
+        try{ const r = await window.storage.get(chave); return r ? JSON.parse(r.value) : null; }catch(e){}
+      }
+      try{ const v = localStorage.getItem(chave); if(v!==null) return JSON.parse(v); }catch(e){}
+      return memoria[chave] !== undefined ? memoria[chave] : null;
+    },
+    async gravar(chave, valor){
+      memoria[chave] = valor;
+      if(temWindowStorage){
+        try{ await window.storage.set(chave, JSON.stringify(valor)); return; }catch(e){}
+      }
+      try{ localStorage.setItem(chave, JSON.stringify(valor)); }catch(e){}
+    }
+  };
+})();
+
+let historico = [];      // provas concluídas
+let ultimoStatus = {};   // {idQuestao: true/false} — resultado mais recente
+let vistas = {};         // {idQuestao: nº de vezes sorteada} — evita repetir cedo demais
+
+/* ---------------- utilidades ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function embaralhar(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function hhmmss(seg){
+  seg = Math.max(0, Math.floor(seg));
+  const h = String(Math.floor(seg/3600)).padStart(2,"0");
+  const m = String(Math.floor((seg%3600)/60)).padStart(2,"0");
+  const s = String(seg%60).padStart(2,"0");
+  return `${h}:${m}:${s}`;
+}
+function duracaoCurta(seg){
+  const h = Math.floor(seg/3600), m = Math.round((seg%3600)/60);
+  return h ? `${h}h${String(m).padStart(2,"0")}` : `${m} min`;
+}
+function alternativasNumericas(alts){
+  return alts.every(t => /^(R\$|[0-9])/.test(t.trim()));
+}
+
+/* ---------------- montagem da prova ---------------- */
+// prioriza as questões menos vistas: o banco inteiro circula antes de repetir
+function poolRotativo(lista){
+  return lista
+    .map(q => ({q, v: vistas[q.id] || 0, r: Math.random()}))
+    .sort((a,b) => (a.v - b.v) || (a.r - b.r))
+    .map(o => o.q);
+}
+function sortearPorDistribuicao(distrib){
+  let escolhidas = [];
+  for(const [mat, qtd] of Object.entries(distrib)){
+    escolhidas = escolhidas.concat(poolRotativo(BANCO.filter(q => q.d === mat)).slice(0, qtd));
+  }
+  return agruparPorTexto(embaralhar(escolhidas));
+}
+function agruparPorTexto(lista){
+  const saida = [], usados = new Set();
+  lista.forEach(q => {
+    if(usados.has(q.id)) return;
+    saida.push(q); usados.add(q.id);
+    if(q.t){
+      lista.forEach(o => { if(!usados.has(o.id) && o.t === q.t){ saida.push(o); usados.add(o.id); } });
+    }
+  });
+  return saida;
+}
+function prepararQuestoes(lista){
+  return lista.map(q => {
+    let ordem = [0,1,2,3,4];
+    if(!alternativasNumericas(q.a)) ordem = embaralhar(ordem);
+    return {
+      ref:q,
+      alts: ordem.map(i => q.a[i]),
+      correta: ordem.indexOf(q.c),
+      resposta: null,
+      marcada: false
+    };
+  });
+}
+
+/* ---------------- estado da prova ---------------- */
+let prova = null, timerId = null;
+
+function iniciarProva(config){
+  let base;
+  if(config.lista) base = config.lista;
+  else if(config.modo === "completo") base = sortearPorDistribuicao(DISTRIB_COMPLETO);
+  else if(config.modo === "rapido") base = sortearPorDistribuicao(DISTRIB_RAPIDO);
+  else if(config.modo === "materia"){
+    base = agruparPorTexto(poolRotativo(BANCO.filter(q => q.d === config.materia)).slice(0, config.qtd));
+  } else if(config.lista){
+    base = config.lista;
+  } else if(config.modo === "erros"){
+    const ids = Object.keys(ultimoStatus).filter(id => ultimoStatus[id] === false);
+    base = agruparPorTexto(poolRotativo(BANCO.filter(q => ids.includes(q.id))));
+  }
+  if(!base || !base.length){ alert("Não há questões suficientes para este treino."); return; }
+  if(!config.lista){
+    base.forEach(q => { vistas[q.id] = (vistas[q.id] || 0) + 1; });
+    Guarda.gravar("etec_vistas", vistas);
+  }
+
+  prova = {
+    modo: config.modo,
+    rotulo: config.rotulo,
+    base: base,
+    limiteConfig: config.limite || 0,
+    itens: prepararQuestoes(base),
+    atual: 0,
+    inicio: Date.now(),
+    limite: config.limite || 0,   // em segundos; 0 = sem cronômetro regressivo
+    encerrada: false
+  };
+  mostrarTela("tela-prova");
+  desenharQuestao();
+  desenharGrade();
+  clearInterval(timerId);
+  timerId = setInterval(tique, 1000);
+  tique();
+  window.scrollTo(0,0);
+}
+
+function tique(){
+  if(!prova || prova.encerrada) return;
+  const decorrido = Math.floor((Date.now() - prova.inicio)/1000);
+  const el = $("#cronometro");
+  if(prova.limite){
+    const resta = prova.limite - decorrido;
+    el.textContent = hhmmss(resta);
+    el.classList.toggle("alerta", resta <= 300);
+    if(resta <= 0){ encerrarProva(true); }
+  } else {
+    el.textContent = hhmmss(decorrido);
+  }
+}
+
+function desenharQuestao(){
+  const it = prova.itens[prova.atual], q = it.ref;
+  const txt = q.t && TEXTOS[q.t] ? TEXTOS[q.t] : null;
+  let html = "";
+  if(txt){
+    html += `<div class="texto-base"><span class="rot">${txt.rot}</span>${txt.corpo}<p class="fonte">${txt.fonte}</p></div>`;
+  }
+  html += `<div class="questao">
+    <div class="q-topo">
+      <span class="q-num">Questão ${String(prova.atual+1).padStart(2,"0")}</span>
+      <span class="pill" style="color:${COR[q.d]};border-color:${COR[q.d]}33">${MATERIAS[q.d]}</span>
+      <span class="pill">${q.h}</span>
+    </div>
+    <div class="enunciado">${q.q}</div>
+    <div class="alts">` +
+    it.alts.map((a,i) => `<button class="alt ${it.resposta===i?"sel":""}" data-i="${i}">
+        <span class="letra">${LETRAS[i]}</span><span>${a}</span></button>`).join("") +
+    `</div></div>`;
+  $("#area-questao").innerHTML = html;
+  $$("#area-questao .alt").forEach(b => b.addEventListener("click", () => responder(+b.dataset.i)));
+  $("#btn-marcar").textContent = it.marcada ? "★ Marcada" : "Marcar para revisar";
+  $("#btn-ant").disabled = prova.atual === 0;
+  $("#btn-prox").textContent = prova.atual === prova.itens.length-1 ? "Ir para a entrega" : "Próxima →";
+  const resp = prova.itens.filter(i => i.resposta !== null).length;
+  $("#cont-q").textContent = `${prova.atual+1} / ${prova.itens.length}`;
+  $("#prog-barra").style.width = (resp/prova.itens.length*100) + "%";
+  $("#folha-status").textContent = `${resp} de ${prova.itens.length} respondidas`;
+}
+
+function responder(i){
+  prova.itens[prova.atual].resposta = i;
+  desenharQuestao(); desenharGrade();
+}
+
+function desenharGrade(){
+  $("#grade-prova").innerHTML = prova.itens.map((it,idx) => {
+    const cls = ["bolha"];
+    if(it.resposta !== null) cls.push("feita");
+    if(it.marcada) cls.push("marcada");
+    if(idx === prova.atual) cls.push("atual");
+    const pontos = LETRAS.map((_,k) => `<span class="pt ${it.resposta===k?"sel":""}"></span>`).join("");
+    return `<button class="${cls.join(" ")}" data-idx="${idx}">
+      <span class="n">${String(idx+1).padStart(2,"0")}</span><span class="pts">${pontos}</span></button>`;
+  }).join("");
+  $$("#grade-prova .bolha").forEach(b => b.addEventListener("click", () => {
+    prova.atual = +b.dataset.idx; desenharQuestao(); desenharGrade(); window.scrollTo({top:0,behavior:"smooth"});
+  }));
+}
+
+function navegar(passo){
+  const novo = prova.atual + passo;
+  if(novo < 0) return;
+  if(novo >= prova.itens.length){ confirmarEntrega(); return; }
+  prova.atual = novo; desenharQuestao(); desenharGrade(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function confirmarEntrega(){
+  const brancos = prova.itens.filter(i => i.resposta === null).length;
+  const msg = brancos
+    ? `Ainda faltam ${brancos} questão(ões) sem resposta. Na prova real não vale deixar em branco — o chute custa zero. Entregar mesmo assim?`
+    : "Tudo respondido. Entregar a prova?";
+  if(confirm(msg)) encerrarProva(false);
+}
+
+async function encerrarProva(porTempo){
+  clearInterval(timerId);
+  prova.encerrada = true;
+  const tempo = Math.floor((Date.now() - prova.inicio)/1000);
+  let acertos = 0;
+  const porMateria = {};
+  prova.itens.forEach(it => {
+    const m = it.ref.d;
+    porMateria[m] = porMateria[m] || {certo:0, total:0};
+    porMateria[m].total++;
+    const ok = it.resposta === it.correta;
+    if(ok){ acertos++; porMateria[m].certo++; }
+    ultimoStatus[it.ref.id] = ok;
+  });
+  prova.resultado = {acertos, total: prova.itens.length, tempo, porMateria, porTempo};
+
+  historico.push({
+    data: new Date().toISOString(),
+    modo: prova.rotulo,
+    acertos, total: prova.itens.length, tempo, porMateria
+  });
+  await Guarda.gravar("etec_historico", historico);
+  await Guarda.gravar("etec_status", ultimoStatus);
+  mostrarResultado();
+}
+
+/* ---------------- resultado ---------------- */
+function mostrarResultado(){
+  const r = prova.resultado;
+  const pct = Math.round(r.acertos/r.total*100);
+  $("#res-modo").textContent = prova.rotulo;
+  $("#res-nota").innerHTML = `${r.acertos}<small>/${r.total}</small>`;
+  let faixa, cor, fundo;
+  if(pct < 50){ faixa = "Ainda faltam bases"; cor="#B23A2B"; fundo="#FBEAE7"; }
+  else if(pct < 65){ faixa = "No caminho"; cor="#B87510"; fundo="#FDF2E0"; }
+  else if(pct < 80){ faixa = "Bom desempenho"; cor="#0E7C86"; fundo="#E0F3F3"; }
+  else { faixa = "Desempenho forte"; cor="#146F50"; fundo="#E2F3EC"; }
+  const f = $("#res-faixa");
+  f.textContent = `${faixa} · ${pct}% de acertos`;
+  f.style.color = cor; f.style.background = fundo;
+  $("#res-detalhe").textContent = `Tempo utilizado: ${duracaoCurta(r.tempo)}` +
+    (r.porTempo ? " · o tempo acabou antes da entrega." : "");
+
+  $("#res-aviso").innerHTML = prova.modo === "completo"
+    ? "As notas de corte do Vestibulinho mudam a cada semestre, curso e unidade — não existe uma nota mínima fixa. Use esta pontuação para comparar seu desempenho <strong>com você mesma</strong> ao longo do tempo, e consulte as listas de classificação oficiais para saber o patamar do curso desejado."
+    : "Treino parcial: para estimar seu ritmo real, faça de vez em quando o simulado completo de 50 questões com as 4 horas cronometradas.";
+
+  const linhas = Object.entries(r.porMateria)
+    .sort((a,b) => (a[1].certo/a[1].total) - (b[1].certo/b[1].total));
+  $("#res-barras").innerHTML = linhas.map(([m,v]) => {
+    const p = Math.round(v.certo/v.total*100);
+    return `<div class="barra-item"><span>${MATERIAS[m]}</span>
+      <span class="barra-trilho"><i style="width:${p}%;background:${COR[m]}"></i></span>
+      <span class="barra-val">${v.certo}/${v.total}</span></div>`;
+  }).join("");
+  mostrarTela("tela-resultado");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- gabarito comentado ---------------- */
+let filtroRev = "todas";
+function mostrarRevisao(){
+  const itens = prova.itens.map((it,i) => ({it, i})).filter(({it}) => {
+    if(filtroRev === "erradas") return it.resposta !== it.correta;
+    if(filtroRev === "marcadas") return it.marcada;
+    if(filtroRev === "brancos") return it.resposta === null;
+    return true;
+  });
+  if(!itens.length){
+    $("#area-revisao").innerHTML = `<div class="bloco vazio">Nenhuma questão neste filtro. Bom sinal.</div>`;
+  } else {
+    $("#area-revisao").innerHTML = itens.map(({it,i}) => {
+      const q = it.ref;
+      const txt = q.t && TEXTOS[q.t] ? TEXTOS[q.t] : null;
+      const cab = txt ? `<div class="texto-base"><span class="rot">${txt.rot}</span>${txt.corpo}<p class="fonte">${txt.fonte}</p></div>` : "";
+      const alts = it.alts.map((a,k) => {
+        let cls = "alt";
+        if(k === it.correta) cls += " ok";
+        else if(it.resposta === k) cls += " nok";
+        return `<div class="${cls}"><span class="letra">${LETRAS[k]}</span><span>${a}</span></div>`;
+      }).join("");
+      const status = it.resposta === null ? `<span class="pill" style="color:#B87510">Em branco</span>`
+        : it.resposta === it.correta ? `<span class="pill" style="color:#146F50">Você acertou</span>`
+        : `<span class="pill" style="color:#B23A2B">Você errou</span>`;
+      return `${cab}<div class="questao">
+        <div class="q-topo"><span class="q-num">Questão ${String(i+1).padStart(2,"0")}</span>
+        <span class="pill" style="color:${COR[q.d]};border-color:${COR[q.d]}33">${MATERIAS[q.d]}</span>
+        <span class="pill">${q.h}</span>${status}</div>
+        <div class="enunciado">${q.q}</div><div class="alts">${alts}</div>
+        <div class="coment"><span class="rot">Por que a resposta é ${LETRAS[it.correta]}</span>${q.x}</div>
+      </div>`;
+    }).join("");
+  }
+  mostrarTela("tela-revisao");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- progresso ---------------- */
+function mostrarProgresso(){
+  if(!podeSairDaProva()) return;
+  if(!historico.length){
+    $("#area-progresso").innerHTML = `<div class="vazio">Nenhum simulado registrado ainda. Faça o primeiro e o histórico aparece aqui.</div>`;
+    $("#prog-barras").innerHTML = "";
+  } else {
+    const linhas = historico.slice().reverse().map(h => {
+      const d = new Date(h.data);
+      const pct = Math.round(h.acertos/h.total*100);
+      return `<tr><td>${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</td>
+        <td>${h.modo}</td><td><strong>${h.acertos}/${h.total}</strong> (${pct}%)</td><td>${duracaoCurta(h.tempo)}</td></tr>`;
+    }).join("");
+    const media = Math.round(historico.reduce((s,h)=>s+h.acertos/h.total,0)/historico.length*100);
+    $("#area-progresso").innerHTML = `
+      <p style="color:var(--tinta2)">${historico.length} treino(s) concluído(s) · média geral de <strong>${media}%</strong> de acertos.</p>
+      <table class="hist"><thead><tr><th>Quando</th><th>Treino</th><th>Resultado</th><th>Tempo</th></tr></thead><tbody>${linhas}</tbody></table>`;
+
+    const acum = {};
+    historico.forEach(h => Object.entries(h.porMateria || {}).forEach(([m,v]) => {
+      acum[m] = acum[m] || {certo:0,total:0}; acum[m].certo += v.certo; acum[m].total += v.total;
+    }));
+    const ord = Object.entries(acum).sort((a,b)=> (a[1].certo/a[1].total)-(b[1].certo/b[1].total));
+    $("#prog-barras").innerHTML = ord.map(([m,v]) => {
+      const p = Math.round(v.certo/v.total*100);
+      return `<div class="barra-item"><span>${MATERIAS[m]}</span>
+        <span class="barra-trilho"><i style="width:${p}%;background:${COR[m]}"></i></span>
+        <span class="barra-val">${p}%</span></div>`;
+    }).join("") + `<p style="margin-top:14px;color:var(--tinta2);font-size:14px">A matéria do topo da lista é a que mais precisa de atenção agora.</p>`;
+  }
+  mostrarTela("tela-progresso");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- navegação de telas ---------------- */
+function mostrarTela(id){
+  $$(".tela").forEach(t => t.classList.remove("on"));
+  $("#"+id).classList.add("on");
+}
+function podeSairDaProva(){
+  const emAndamento = $("#tela-prova").classList.contains("on") && prova && !prova.encerrada;
+  if(emAndamento && !confirm("Sair agora descarta a prova em andamento. Continuar?")) return false;
+  if(emAndamento){ clearInterval(timerId); prova = null; }
+  return true;
+}
+function irParaInicio(){
+  if(!podeSairDaProva()) return;
+  $("#bloco-materia").style.display = "none";
+  atualizarBotaoErros();
+  mostrarTela("tela-inicio"); window.scrollTo(0,0);
+}
+function atualizarBotaoErros(){
+  const n = Object.values(ultimoStatus).filter(v => v === false).length;
+  $("#meta-erros").textContent = n ? `${n} questão(ões) para refazer` : "nenhum erro registrado ainda";
+}
+
+/* ---------------- eventos ---------------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  // folha decorativa da home
+  $("#grade-demo").innerHTML = Array.from({length:50}, (_,i) =>
+    `<div class="bolha"><span class="n">${String(i+1).padStart(2,"0")}</span>
+     <span class="pts">${LETRAS.map(()=>'<span class="pt"></span>').join("")}</span></div>`).join("");
+
+  $("#sel-materia").innerHTML = Object.entries(MATERIAS)
+    .map(([k,v]) => `<option value="${k}">${v} (${BANCO.filter(q=>q.d===k).length} questões)</option>`).join("");
+
+  historico = (await Guarda.ler("etec_historico")) || [];
+  ultimoStatus = (await Guarda.ler("etec_status")) || {};
+  vistas = (await Guarda.ler("etec_vistas")) || {};
+  atualizarBotaoErros();
+
+  $$(".modo").forEach(b => b.addEventListener("click", () => {
+    const m = b.dataset.modo;
+    if(m === "materia"){
+      $("#bloco-materia").style.display = "block";
+      $("#bloco-materia").scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    if(m === "completo") iniciarProva({modo:"completo", rotulo:"Simulado completo (50 questões)", limite:4*3600});
+    if(m === "rapido")   iniciarProva({modo:"rapido",   rotulo:"Treino rápido (20 questões)",     limite:96*60});
+    if(m === "erros"){
+      const n = Object.values(ultimoStatus).filter(v => v === false).length;
+      if(!n){ alert("Você ainda não tem erros registrados. Faça um simulado primeiro."); return; }
+      iniciarProva({modo:"erros", rotulo:`Revisão dos erros (${n} questões)`, limite:0});
+    }
+  }));
+
+  $("#btn-cancelar-materia").addEventListener("click", () => {
+    $("#bloco-materia").style.display = "none";
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+  $("#btn-refazer").addEventListener("click", () => {
+    if(!prova || !prova.base) return;
+    iniciarProva({modo:prova.modo, rotulo:prova.rotulo + " — repetição",
+                  limite:prova.limiteConfig, lista:prova.base});
+  });
+  $("#btn-prog-inicio").addEventListener("click", irParaInicio);
+  $("#btn-comecar-materia").addEventListener("click", () => {
+    const mat = $("#sel-materia").value, qtd = +$("#sel-qtd").value;
+    iniciarProva({modo:"materia", materia:mat, qtd, rotulo:`Treino de ${MATERIAS[mat]}`, limite:0});
+  });
+
+  $("#btn-ant").addEventListener("click", () => navegar(-1));
+  $("#btn-prox").addEventListener("click", () => navegar(1));
+  $("#btn-marcar").addEventListener("click", () => {
+    const it = prova.itens[prova.atual]; it.marcada = !it.marcada; desenharQuestao(); desenharGrade();
+  });
+  $("#btn-entregar").addEventListener("click", confirmarEntrega);
+  $("#btn-ver-gabarito").addEventListener("click", () => { filtroRev = "todas"; sincronizarChips(); mostrarRevisao(); });
+  $("#btn-volta-res").addEventListener("click", () => mostrarTela("tela-resultado"));
+  $("#btn-novo").addEventListener("click", irParaInicio);
+  $("#btn-novo2").addEventListener("click", irParaInicio);
+  $("#btn-inicio").addEventListener("click", irParaInicio);
+  $("#btn-progresso").addEventListener("click", mostrarProgresso);
+  $("#btn-imprimir").addEventListener("click", () => { filtroRev="todas"; sincronizarChips(); mostrarRevisao(); setTimeout(()=>window.print(), 350); });
+  $("#btn-limpar").addEventListener("click", async () => {
+    if(!confirm("Apagar todo o histórico de simulados?")) return;
+    historico = []; ultimoStatus = {}; vistas = {};
+    await Guarda.gravar("etec_historico", historico);
+    await Guarda.gravar("etec_status", ultimoStatus);
+    await Guarda.gravar("etec_vistas", vistas);
+    atualizarBotaoErros(); mostrarProgresso();
+  });
+  $$("#filtros-rev .chip").forEach(c => c.addEventListener("click", () => {
+    filtroRev = c.dataset.f; sincronizarChips(); mostrarRevisao();
+  }));
+
+  document.addEventListener("keydown", ev => {
+    if(!$("#tela-prova").classList.contains("on") || !prova || prova.encerrada) return;
+    if(ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+    const k = ev.key.toUpperCase();
+    if(LETRAS.includes(k)){ responder(LETRAS.indexOf(k)); ev.preventDefault(); }
+    if(ev.key === "ArrowRight"){ navegar(1); ev.preventDefault(); }
+    if(ev.key === "ArrowLeft"){ navegar(-1); ev.preventDefault(); }
+  });
+});
+function sincronizarChips(){
+  $$("#filtros-rev .chip").forEach(c => c.classList.toggle("on", c.dataset.f === filtroRev));
+}
+</script>
+</body>
+</html>
